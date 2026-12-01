@@ -17,8 +17,8 @@ export type Review = {
   decision?: { kind: Decision; who: string; time: string; comment: string };
 };
 
-const jacket = (sources: Record<Source, Item>): Model => ({ name: 'Куртка женская Frai', article: 'FR-2231', sources });
-const boots: Model = { name: 'Ботинки детские Kiddo', article: 'KD-118', sources: KIDDO };
+const jacket = (sources: Record<Source, Item>): Model => ({ name: 'Куртка женская Frai', article: 'FR-2231', bags: [1, 2], sources });
+const boots: Model = { name: 'Ботинки детские Kiddo', article: 'KD-118', bags: [3], sources: KIDDO };
 const clone = (patch: (s: Record<Source, Item>) => void) => {
   const s = structuredClone(FRAI);
   patch(s);

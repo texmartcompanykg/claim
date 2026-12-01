@@ -22,8 +22,8 @@ const cases: [string, string, string][] = [
   ['на ярлыке нет ЕАС', lvl((b) => { b.label.eac = ''; }), 'critical'],
 ];
 const bad = structuredClone(base); bad.cz.country = 'Китай';
-cases.push(['худшая модель решает', checkModels([{ name: 'a', article: '1', sources: base }, { name: 'b', article: '2', sources: bad }]).level, 'critical']);
-cases.push(['все модели в норме', checkModels([{ name: 'a', article: '1', sources: base }]).level, 'ok']);
+cases.push(['худшая модель решает', checkModels([{ name: 'a', article: '1', bags: [1], sources: base }, { name: 'b', article: '2', bags: [2], sources: bad }]).level, 'critical']);
+cases.push(['все модели в норме', checkModels([{ name: 'a', article: '1', bags: [1], sources: base }]).level, 'ok']);
 let fail = 0;
 for (const [name, got, want] of cases) if (got !== want) { fail++; console.log('FAIL', name, got, '≠', want); }
 if (countryOf('Киргизия') !== 'KG') { fail++; console.log('FAIL Киргизия'); }

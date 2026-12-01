@@ -111,7 +111,7 @@ export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } 
 }
 
 // Модель — товар с одним артикулом. Размеры одной модели сверяются один раз.
-export type Model = { name: string; article: string; sources: Record<Source, Item> };
+export type Model = { name: string; article: string; bags: number[]; sources: Record<Source, Item> };
 export const modelKey = (article: string) => norm(article).replace(/\s/g, '');
 
 const RANK: Record<Level, number> = { ok: 0, minor: 1, critical: 2 };

@@ -26,7 +26,8 @@ export type Intake = {
   places: Place[];
   services: Record<string, number>;
   pickup: boolean;
-  photos: string[];
+  photos: Record<string, string>;
+  extra: string[];
   models: Model[];
   openModel: number;
 };
@@ -88,10 +89,11 @@ export function newIntake(): Intake {
     ],
     services: { bag_s: 0, bag_m: 2, bag_l: 0, bag_fabric: 1, box: 0 },
     pickup: false,
-    photos: ['Мешки', 'Этикетка', 'Товар', 'Метки'],
+    photos: { bags: 'demo', goods: 'demo', tags: 'demo', 'FR-2231:cz': 'demo' },
+    extra: [],
     models: [
-      { name: 'Куртка женская Frai', article: 'FR-2231', sources: FRAI },
-      { name: 'Ботинки детские Kiddo', article: 'KD-118', sources: KIDDO },
+      { name: 'Куртка женская Frai', article: 'FR-2231', bags: [1, 2], sources: FRAI },
+      { name: 'Ботинки детские Kiddo', article: 'KD-118', bags: [3], sources: KIDDO },
     ],
     openModel: 0,
   };
