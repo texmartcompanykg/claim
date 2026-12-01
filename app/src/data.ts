@@ -26,8 +26,6 @@ export type Intake = {
   places: Place[];
   services: Record<string, number>;
   pickup: boolean;
-  marking: 'checked' | 'unchecked';
-  checks: Record<string, boolean>;
   photos: string[];
   sources: Record<Source, Item>;
 };
@@ -45,13 +43,6 @@ export const SERVICES = [
   { id: 'box', name: 'Коробка', price: 350 },
 ];
 export const PICKUP_PRICE = 1000;
-
-export const CHECKS = [
-  { id: 'cz', title: 'ЧЗ', hint: 'Честный знак: артикул, бренд, импортёр, цвет, размер' },
-  { id: 'trts', title: 'ТР ТС', hint: 'ТР ТС 2011, ст. 9' },
-  { id: 'gost', title: 'ГОСТ', hint: 'Состав, бренд, страна происхождения' },
-  { id: 'country', title: 'Страна производства', hint: 'Указана на товаре' },
-];
 
 export const SHIFT = [
   { number: '26.20261201001840', client: 'МП1204', places: 12, status: 'sent' },
@@ -90,8 +81,6 @@ export function newIntake(): Intake {
     ],
     services: { bag_s: 0, bag_m: 2, bag_l: 0, bag_fabric: 1, box: 0 },
     pickup: false,
-    marking: 'checked',
-    checks: { cz: true, trts: true, gost: false, country: true },
     photos: ['Мешки', 'Этикетка', 'Товар', 'Метки'],
     sources: FRAI,
   };

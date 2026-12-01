@@ -1,12 +1,22 @@
 import { useRef } from 'react';
 import type { ScreenProps } from '../App';
-import { CHECKS, PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
+import { PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Camera, Check as CheckIcon, Next } from '../icons';
 import Saved from './Saved';
 import { Verdict } from './ComparisonTable';
-import { check } from '../rules';
+import { type FieldId, check } from '../rules';
 
 const MIN_PHOTOS = 4;
+// Коротко на экране; полная таблица — в «Открыть сверку».
+const SUMMARY: [string, FieldId[]][] = [
+  ['Бренд', ['brand']],
+  ['Страна производства', ['country']],
+  ['Импортёр', ['importer']],
+  ['Ярлык: размер, состав, ЕАС', ['size', 'composition', 'eac']],
+  ['Остальные поля', ['name', 'gender', 'color', 'manufacturer', 'article']],
+];
+const CELL = { ok: 'ok', minor: 'dr', critical: 'bad' } as const;
+const TEXT = { ok: 'Совпадает', minor: 'Расходится', critical: 'Критично' } as const;
 const MAX_PHOTOS = 20;
 
 // Сжимаем фото до 1600 px по длинной стороне, JPEG 80 %.
@@ -25,7 +35,6 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
   const svcTotal = SERVICES.reduce((a, s) => a + s.price * (intake.services[s.id] ?? 0), 0) + (intake.pickup ? PICKUP_PRICE : 0);
   const totalKg = intake.places.reduce((a, p) => a + num(p.weight), 0);
   const setSvc = (id: string, d: number) => update({ services: { ...intake.services, [id]: Math.max(0, (intake.services[id] ?? 0) + d) } });
-  const checked = intake.marking === 'checked';
 
   const addPhotos = async (files: FileList | null) => {
     if (!files) return;
@@ -38,7 +47,6 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
 
   const save = () => {
     if (intake.photos.length < MIN_PHOTOS) return toast(`Нужно не меньше ${MIN_PHOTOS} фото`);
-    if (checked && !CHECKS.every((c) => intake.checks[c.id])) return toast('Отметьте все пункты проверки или выберите «Не проверен»');
     if (check(intake.sources).level === 'critical') {
       toast('Критичные расхождения: приёмка ушла на решение проверяющему');
       return go('requisites');
@@ -74,20 +82,15 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
           </div>
 
           <div className="panel">
-            <h3>Маркировка товара</h3>
-            <div className="seg" role="radiogroup" aria-label="Маркировка товара" style={{ marginBottom: 8 }}>
-              <button role="radio" aria-checked={checked} className={checked ? 'on' : ''} onClick={() => update({ marking: 'checked' })}>Проверен</button>
-              <button role="radio" aria-checked={!checked} className={!checked ? 'on' : ''} onClick={() => update({ marking: 'unchecked' })}>Не проверен</button>
-            </div>
-            {checked ? CHECKS.map((c) => (
-              <label className="chk" key={c.id} onClick={() => update({ checks: { ...intake.checks, [c.id]: !intake.checks[c.id] } })}>
-                <span className={`box ${intake.checks[c.id] ? 'on' : ''}`} role="checkbox" aria-checked={!!intake.checks[c.id]}>{intake.checks[c.id] && <CheckIcon />}</span>
-                <span>{c.title}<small>{c.hint}</small></span>
-              </label>
-            )) : <p style={{ color: '#3d4450', fontSize: 15 }}>Офис увидит, что товар не проверен.</p>}
-            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+            <h3>Проверка товара</h3>
+            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
               <Verdict sources={intake.sources} />
-              <button className="btn s" onClick={() => go('compare')}>Открыть сверку с Честным знаком</button>
+              {SUMMARY.map(([title, ids]) => {
+                const rows = check(intake.sources).rows.filter((r) => ids.includes(r.id));
+                const lvl = rows.some((r) => r.level === 'critical') ? 'critical' : rows.some((r) => r.level === 'minor') ? 'minor' : 'ok';
+                return <div className="sum" key={title}><span>{title}</span><span className={`tag ${CELL[lvl]}`}>{TEXT[lvl]}</span></div>;
+              })}
+              <button className="btn s" style={{ marginTop: 10 }} onClick={() => go("compare")}>Открыть сверку с Честным знаком</button>
             </div>
           </div>
 
