@@ -3,6 +3,8 @@ import type { ScreenProps } from '../App';
 import { CHECKS, PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Camera, Check as CheckIcon, Next } from '../icons';
 import Saved from './Saved';
+import { Verdict } from './ComparisonTable';
+import { check } from '../rules';
 
 const MIN_PHOTOS = 4;
 const MAX_PHOTOS = 20;
@@ -37,6 +39,10 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
   const save = () => {
     if (intake.photos.length < MIN_PHOTOS) return toast(`Нужно не меньше ${MIN_PHOTOS} фото`);
     if (checked && !CHECKS.every((c) => intake.checks[c.id])) return toast('Отметьте все пункты проверки или выберите «Не проверен»');
+    if (check(intake.sources).level === 'critical') {
+      toast('Критичные расхождения: приёмка ушла на решение проверяющему');
+      return go('requisites');
+    }
     go('sign');
   };
 
@@ -79,9 +85,9 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
                 <span>{c.title}<small>{c.hint}</small></span>
               </label>
             )) : <p style={{ color: '#3d4450', fontSize: 15 }}>Офис увидит, что товар не проверен.</p>}
-            <div className="warn" style={{ marginTop: 8, justifyContent: 'space-between' }}>
-              <span>Сверка с Честным знаком по фото</span>
-              <button className="btn s" onClick={() => go('compare')}>Открыть сверку</button>
+            <div style={{ marginTop: 8, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <Verdict sources={intake.sources} />
+              <button className="btn s" onClick={() => go('compare')}>Открыть сверку с Честным знаком</button>
             </div>
           </div>
 

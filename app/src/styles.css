@@ -30,6 +30,12 @@ button,input,textarea{font:inherit;color:inherit}
 .it span{display:flex;justify-content:space-between;font-size:13px;color:#5b6470;margin-top:2px}
 .tag{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;background:#eef0f3;color:#3d4450}
 .tag.ok{background:#e3f4ea;color:#17703d}.tag.dr{background:#fff3d6;color:#8a5a00}.tag.q{background:#e6eef7;color:#005baf}
+.tag.bad{background:#fde5e5;color:#b3261e}
+.verdict{border-radius:12px;padding:12px 16px;font-weight:700;font-size:16px;display:flex;align-items:center;gap:10px}
+.verdict.ok{background:#e3f4ea;color:#17703d}.verdict.minor{background:#fff3d6;color:#6b4600}.verdict.critical{background:#fde5e5;color:#b3261e}
+.verdict small{font-weight:500;font-size:14px;display:block}
+tr.minor{background:#fff8e6}tr.critical{background:#fdeeee}
+td small{display:block;font-size:12px;color:#b3261e;font-weight:600}
 .main{display:grid;grid-template-rows:auto auto 1fr auto;min-height:0}
 .head{padding:12px 28px 0;display:flex;align-items:flex-end;gap:24px}
 .num{font-family:Nunito,sans-serif;font-weight:900;font-size:30px;line-height:1.1;letter-spacing:-.01em}

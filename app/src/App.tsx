@@ -25,6 +25,7 @@ const STATUS = {
   draft: { cls: 'q', text: 'Черновик' },
   sent: { cls: 'ok', text: 'Отправлено' },
   queued: { cls: 'dr', text: 'В очереди' },
+  review: { cls: 'bad', text: 'Ждёт решения' },
 } as const;
 
 export default function App() {

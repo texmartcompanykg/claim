@@ -1,4 +1,5 @@
 // Тестовые данные. Позже их заменят справочники и ответы 1С.
+import type { Item, Source } from './rules';
 
 export type Place = {
   n: number;
@@ -28,6 +29,7 @@ export type Intake = {
   marking: 'checked' | 'unchecked';
   checks: Record<string, boolean>;
   photos: string[];
+  sources: Record<Source, Item>;
 };
 
 export const RATES = [
@@ -55,8 +57,16 @@ export const SHIFT = [
   { number: '26.20261201001840', client: 'МП1204', places: 12, status: 'sent' },
   { number: '26.20261201001512', client: 'БМП330', places: 2, status: 'sent' },
   { number: '26.20261201001105', client: 'МП2093', places: 7, status: 'queued' },
+  { number: '26.20261201000712', client: 'МП0811', places: 5, status: 'review' },
   { number: '26.20261201000930', client: 'МП0457', places: 20, status: 'sent' },
 ] as const;
+
+// Куртка Frai: Честный знак, бирка с DataMatrix 0104630568338091, вшитый ярлык.
+export const FRAI: Record<Source, Item> = {
+  cz: { brand: 'Frai', name: 'Куртка женская', gender: 'Женский', size: '46', color: 'Бежевый', composition: 'Полиэстер 100%', manufacturer: 'ИП Алиева Р.', importer: 'ООО «Фрай»', country: 'Кыргызстан', article: 'FR-2231', eac: 'Есть' },
+  tag: { brand: 'FRAI', name: 'Куртка жен.', gender: 'Жен.', size: '46', color: 'Бежевый', composition: 'ПЭ 100%', manufacturer: 'ИП Алиева Раушан', importer: 'ООО Фрай', country: 'Сделано в Кыргызстане', article: 'FR-2213', eac: 'ЕАС' },
+  label: { brand: 'FRAI', size: '46', composition: 'Полиэстер 100%', country: 'Сделано в Кыргызстане', eac: 'ЕАС' },
+};
 
 export function newIntake(): Intake {
   return {
@@ -83,6 +93,7 @@ export function newIntake(): Intake {
     marking: 'checked',
     checks: { cz: true, trts: true, gost: false, country: true },
     photos: ['Мешки', 'Этикетка', 'Товар', 'Метки'],
+    sources: FRAI,
   };
 }
 
