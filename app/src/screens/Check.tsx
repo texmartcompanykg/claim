@@ -3,20 +3,10 @@ import type { ScreenProps } from '../App';
 import { PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Camera, Check as CheckIcon, Next } from '../icons';
 import Saved from './Saved';
-import { Verdict } from './ComparisonTable';
-import { type FieldId, check } from '../rules';
+import { LEVEL_TAG, Verdict } from './ComparisonTable';
+import { checkModels } from '../rules';
 
 const MIN_PHOTOS = 4;
-// Коротко на экране; полная таблица — в «Открыть сверку».
-const SUMMARY: [string, FieldId[]][] = [
-  ['Бренд', ['brand']],
-  ['Страна производства', ['country']],
-  ['Импортёр', ['importer']],
-  ['Ярлык: размер, состав, ЕАС', ['size', 'composition', 'eac']],
-  ['Остальные поля', ['name', 'gender', 'color', 'manufacturer', 'article']],
-];
-const CELL = { ok: 'ok', minor: 'dr', critical: 'bad' } as const;
-const TEXT = { ok: 'Совпадает', minor: 'Расходится', critical: 'Критично' } as const;
 const MAX_PHOTOS = 20;
 
 // Сжимаем фото до 1600 px по длинной стороне, JPEG 80 %.
@@ -32,6 +22,7 @@ async function compress(file: File): Promise<string> {
 
 export default function Check({ intake, update, go, toast }: ScreenProps) {
   const fileRef = useRef<HTMLInputElement>(null);
+  const verdict = checkModels(intake.models);
   const svcTotal = SERVICES.reduce((a, s) => a + s.price * (intake.services[s.id] ?? 0), 0) + (intake.pickup ? PICKUP_PRICE : 0);
   const totalKg = intake.places.reduce((a, p) => a + num(p.weight), 0);
   const setSvc = (id: string, d: number) => update({ services: { ...intake.services, [id]: Math.max(0, (intake.services[id] ?? 0) + d) } });
@@ -47,7 +38,8 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
 
   const save = () => {
     if (intake.photos.length < MIN_PHOTOS) return toast(`Нужно не меньше ${MIN_PHOTOS} фото`);
-    if (check(intake.sources).level === 'critical') {
+    if (!intake.models.length) return toast('Сверьте хотя бы одну модель: отсканируйте DataMatrix');
+    if (checkModels(intake.models).level === 'critical') {
       toast('Критичные расхождения: приёмка ушла на решение проверяющему');
       return go('requisites');
     }
@@ -83,15 +75,18 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
 
           <div className="panel">
             <h3>Проверка товара</h3>
-            <div style={{ display: "flex", flexDirection: "column", gap: 0 }}>
-              <Verdict sources={intake.sources} />
-              {SUMMARY.map(([title, ids]) => {
-                const rows = check(intake.sources).rows.filter((r) => ids.includes(r.id));
-                const lvl = rows.some((r) => r.level === 'critical') ? 'critical' : rows.some((r) => r.level === 'minor') ? 'minor' : 'ok';
-                return <div className="sum" key={title}><span>{title}</span><span className={`tag ${CELL[lvl]}`}>{TEXT[lvl]}</span></div>;
-              })}
-              <button className="btn s" style={{ marginTop: 10 }} onClick={() => go("compare")}>Открыть сверку с Честным знаком</button>
-            </div>
+            <Verdict level={verdict.level} note={`Моделей: ${intake.models.length}. Итог по худшей модели`} />
+            <ul className="models">
+              {verdict.results.map((r, i) => (
+                <li key={r.model.article}>
+                  <button onClick={() => { update({ openModel: i }); go('compare'); }}>
+                    <span><b>{r.model.name}</b><small>артикул {r.model.article}</small></span>
+                    <span className={`tag ${LEVEL_TAG[r.level][0]}`}>{LEVEL_TAG[r.level][1]}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <button className="btn s" style={{ width: '100%', justifyContent: 'center' }} onClick={() => toast('Сканер DataMatrix подключим вместе с камерой. Новый артикул откроет новую модель')}>Сканировать DataMatrix</button>
           </div>
 
           <div className="panel">

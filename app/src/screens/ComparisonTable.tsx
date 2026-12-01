@@ -1,22 +1,23 @@
-import { type Item, type Source, VERDICT, check } from '../rules';
+import { type Item, type Level, type Source, VERDICT, check } from '../rules';
 
 const CELL = { ok: ['ok', 'Совпадает'], minor: ['dr', 'Расходится'], critical: ['bad', 'Критично'] } as const;
 
-export function Verdict({ sources }: { sources: Record<Source, Item> }) {
-  const { level, rows } = check(sources);
-  const n = rows.filter((r) => r.level !== 'ok').length;
+export function Verdict({ level, note }: { level: Level; note?: string }) {
   return (
     <div className={`verdict ${level}`} role="status">
-      <span>{VERDICT[level].text}{n > 0 && <small>Расхождений: {n}</small>}</span>
+      <span>{VERDICT[level].text}{note && <small>{note}</small>}</span>
     </div>
   );
 }
 
+export const LEVEL_TAG = { ok: ['ok', 'Соответствует'], minor: ['dr', 'Незначительные'], critical: ['bad', 'Критично'] } as const;
+
 export default function ComparisonTable({ sources }: { sources: Record<Source, Item> }) {
-  const { rows } = check(sources);
+  const { rows, level } = check(sources);
+  const n = rows.filter((r) => r.level !== 'ok').length;
   return (
     <>
-      <Verdict sources={sources} />
+      <Verdict level={level} note={n ? `Расхождений: ${n}` : undefined} />
       <table className="cmp" style={{ marginTop: 12 }}>
         <thead><tr><th>Поле</th><th>Честный знак</th><th>Бирка</th><th>Вшитый ярлык</th><th>Итог</th></tr></thead>
         <tbody>

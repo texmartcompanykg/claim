@@ -155,3 +155,7 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
   .top .wh{display:none}
 }
 @media (max-width:900px){.body{grid-template-columns:1fr}}
+.models{list-style:none;margin:8px 0;padding:0}
+.models button{width:100%;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;border:0;border-top:1px solid #edf0f2;background:none;padding:8px 0;text-align:left;cursor:pointer;font:inherit;color:inherit}
+.models li:first-child button{border-top:0}
+.models small{display:block;font-size:13px;color:#5b6470}

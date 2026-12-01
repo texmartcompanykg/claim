@@ -1,5 +1,5 @@
 // Тестовые данные. Позже их заменят справочники и ответы 1С.
-import type { Item, Source } from './rules';
+import type { Item, Model, Source } from './rules';
 
 export type Place = {
   n: number;
@@ -27,7 +27,8 @@ export type Intake = {
   services: Record<string, number>;
   pickup: boolean;
   photos: string[];
-  sources: Record<Source, Item>;
+  models: Model[];
+  openModel: number;
 };
 
 export const RATES = [
@@ -59,6 +60,12 @@ export const FRAI: Record<Source, Item> = {
   label: { brand: 'FRAI', size: '46', composition: 'Полиэстер 100%', country: 'Сделано в Кыргызстане', eac: 'ЕАС' },
 };
 
+export const KIDDO: Record<Source, Item> = {
+  cz: { brand: 'Kiddo', name: 'Ботинки детские', gender: 'Детский', size: '28', color: 'Синий', composition: 'Искусственная кожа', importer: 'ООО «Киддо»', country: 'Киргизия', article: 'KD-118', eac: 'Есть' },
+  tag: { brand: 'Kiddo', name: 'Ботинки дет.', gender: 'Детский', size: '28', color: 'Синий', composition: 'Иск. кожа', importer: 'ООО Киддо', country: 'Сделано в Кыргызстане', article: 'KD-118', eac: 'ЕАС' },
+  label: { brand: 'Kiddo', size: '28', composition: 'Искусственная кожа', eac: 'ЕАС' },
+};
+
 export function newIntake(): Intake {
   return {
     number: '26.20261201002215',
@@ -82,7 +89,11 @@ export function newIntake(): Intake {
     services: { bag_s: 0, bag_m: 2, bag_l: 0, bag_fabric: 1, box: 0 },
     pickup: false,
     photos: ['Мешки', 'Этикетка', 'Товар', 'Метки'],
-    sources: FRAI,
+    models: [
+      { name: 'Куртка женская Frai', article: 'FR-2231', sources: FRAI },
+      { name: 'Ботинки детские Kiddo', article: 'KD-118', sources: KIDDO },
+    ],
+    openModel: 0,
   };
 }
 

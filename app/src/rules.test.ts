@@ -1,4 +1,4 @@
-import { check, countryOf } from './rules';
+import { check, checkModels, countryOf } from './rules';
 const base = {
   cz: { brand: 'Frai', country: 'Кыргызстан', importer: 'ООО «Фрай»', size: '46', composition: 'Полиэстер 100%', color: 'Бежевый' },
   tag: { brand: 'FRAI', country: 'Сделано в Кыргызстане', importer: 'ООО Фрай', size: '46', composition: 'ПЭ 100%', color: 'Бежевый' },
@@ -21,6 +21,9 @@ const cases: [string, string, string][] = [
   ['импортёр другой', lvl((b) => { b.tag.importer = 'ООО Альфа'; }), 'critical'],
   ['на ярлыке нет ЕАС', lvl((b) => { b.label.eac = ''; }), 'critical'],
 ];
+const bad = structuredClone(base); bad.cz.country = 'Китай';
+cases.push(['худшая модель решает', checkModels([{ name: 'a', article: '1', sources: base }, { name: 'b', article: '2', sources: bad }]).level, 'critical']);
+cases.push(['все модели в норме', checkModels([{ name: 'a', article: '1', sources: base }]).level, 'ok']);
 let fail = 0;
 for (const [name, got, want] of cases) if (got !== want) { fail++; console.log('FAIL', name, got, '≠', want); }
 if (countryOf('Киргизия') !== 'KG') { fail++; console.log('FAIL Киргизия'); }

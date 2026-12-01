@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Level, VERDICT, check } from '../rules';
+import { type Level, VERDICT, checkModels } from '../rules';
 import ComparisonTable from '../screens/ComparisonTable';
 import { Back } from '../icons';
 import { type Decision, type Review, QUEUE } from './queue';
@@ -17,7 +17,7 @@ const TABS: { id: Tab; title: string }[] = [
   { id: 'done', title: 'Решённые' },
 ];
 const now = () => new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-const levelOf = (r: Review): Level => check(r.sources).level;
+const levelOf = (r: Review): Level => checkModels(r.models).level;
 const tabOf = (r: Review): Tab | null => (r.decision ? 'done' : levelOf(r) === 'critical' ? 'critical' : levelOf(r) === 'minor' ? 'minor' : null);
 
 export default function Admin() {
@@ -61,7 +61,8 @@ export default function Admin() {
               <thead><tr><th>Спецификация</th><th>Клиент</th><th>Склад, спецификатор</th><th>Мест</th><th>{tab === 'done' ? 'Решение' : 'Что не так'}</th></tr></thead>
               <tbody>
                 {list.map((r) => {
-                  const bad = check(r.sources).rows.filter((x) => x.level === (tab === 'minor' ? 'minor' : 'critical'));
+                  const want = tab === 'minor' ? 'minor' : 'critical';
+                  const bad = checkModels(r.models).results.flatMap((m) => m.rows.filter((x) => x.level === want).map((x) => ({ ...x, id: `${m.model.article}-${x.id}`, title: `${m.model.name}: ${x.level === 'critical' ? x.note.charAt(0).toLowerCase() + x.note.slice(1) : x.title.toLowerCase()}` })));
                   return (
                     <tr key={r.number} onClick={() => setOpen(r.number)} style={{ cursor: 'pointer' }}>
                       <td><button className="it" style={{ minHeight: 0, padding: 0 }} onClick={() => setOpen(r.number)}><b>{r.number}</b></button><span style={{ fontSize: 13, color: '#5b6470' }}>{r.time}</span></td>
@@ -70,7 +71,7 @@ export default function Admin() {
                       <td>{r.places}</td>
                       <td>{r.decision
                         ? <><span className={`tag ${DECISIONS[r.decision.kind].cls}`}>{DECISIONS[r.decision.kind].done}</span><br /><span style={{ fontSize: 13, color: '#5b6470' }}>{r.decision.who}, {r.decision.time}</span></>
-                        : bad.map((x) => <div key={x.id} style={{ fontSize: 14 }}>{x.title}{x.level === 'critical' ? `: ${x.note.toLowerCase()}` : ''}</div>)}</td>
+                        : bad.map((x) => <div key={x.id} style={{ fontSize: 14 }}>{x.title}</div>)}</td>
                     </tr>
                   );
                 })}
@@ -95,7 +96,12 @@ export default function Admin() {
               <div className="srcc"><div className="thumb" />Бирка</div>
               <div className="srcc"><div className="thumb" />Вшитый ярлык</div>
             </div>
-            <ComparisonTable sources={cur.sources} />
+            {cur.models.map((m, i) => (
+              <section key={m.article} style={{ marginTop: i ? 24 : 0 }}>
+                <h2 style={{ font: '700 18px Inter', margin: '0 0 8px' }}>Модель {i + 1} из {cur.models.length}: {m.name} <span style={{ fontWeight: 400, color: '#5b6470', fontSize: 15 }}>артикул {m.article}</span></h2>
+                <ComparisonTable sources={m.sources} />
+              </section>
+            ))}
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
             <div className="panel">

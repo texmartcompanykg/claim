@@ -109,3 +109,15 @@ export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } 
   const level: Level = rows.some((r) => r.level === 'critical') ? 'critical' : rows.some((r) => r.level === 'minor') ? 'minor' : 'ok';
   return { rows, level };
 }
+
+// Модель — товар с одним артикулом. Размеры одной модели сверяются один раз.
+export type Model = { name: string; article: string; sources: Record<Source, Item> };
+export const modelKey = (article: string) => norm(article).replace(/\s/g, '');
+
+const RANK: Record<Level, number> = { ok: 0, minor: 1, critical: 2 };
+// Итог спецификации — по худшей модели.
+export function checkModels(models: Model[]) {
+  const results = models.map((m) => ({ model: m, ...check(m.sources) }));
+  const level = results.reduce<Level>((a, r) => (RANK[r.level] > RANK[a] ? r.level : a), 'ok');
+  return { results, level };
+}
