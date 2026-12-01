@@ -51,7 +51,7 @@ export default function App() {
     <div className="app">
       <header className="top">
         <div className="logo"><span><span className="r">RED</span> <span className="e">EXPRESS</span></span><small>Спецификатор</small></div>
-        <div className="st" style={{ marginLeft: 12 }}>Склад Бишкек, ул. Горького</div>
+        <div className="st wh" style={{ marginLeft: 12 }}>Склад Бишкек, ул. Горького</div>
         <div className="sp" />
         <div className="st"><span className="dot" />RFID-ридер подключён</div>
         <div className="st"><span className="dot" />1С на связи</div>

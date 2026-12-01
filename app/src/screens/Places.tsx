@@ -28,10 +28,10 @@ export default function Places({ intake, update, go, toast }: ScreenProps) {
   return (
     <>
       <div className="content">
-        <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) 290px', gap: 16 }}>
-          <div>
-            <table>
-              <thead><tr><th>Номер мешка</th><th style={{ width: '30%' }}>Товар</th><th>Кол-во</th><th>Вес, кг</th><th>Метка или штрихкод</th><th><span className="sr">Действия</span></th></tr></thead>
+        <div className="places">
+          <div style={{ minWidth: 0 }}>
+            <div className="tw"><table>
+              <thead><tr><th>Номер мешка</th><th style={{ minWidth: 170 }}>Товар</th><th>Кол-во</th><th>Вес, кг</th><th>Метка или штрихкод</th><th><span className="sr">Действия</span></th></tr></thead>
               <tbody>
                 {places.map((p) => (
                   <tr key={p.n}>
@@ -49,16 +49,16 @@ export default function Places({ intake, update, go, toast }: ScreenProps) {
                   </tr>
                 ))}
               </tbody>
-            </table>
-            <div style={{ display: 'flex', gap: 12, marginTop: 14 }}>
+            </table></div>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 14 }}>
               <button className="btn" onClick={() => addPlace()}><Plus />Добавить место</button>
               {last && <button className="btn" onClick={() => addPlace(last)}><Copy />Скопировать место {last.n}</button>}
               <div className="sp" />
-              <div style={{ alignSelf: 'center', fontSize: 15, color: '#3d4450' }}>Итого<br /><b>{done.length} мест, {totalQty} шт, {fmtKg(totalKg)} кг</b></div>
+              <div style={{ alignSelf: 'center', fontSize: 15, color: '#3d4450', whiteSpace: 'nowrap' }}>Итого<br /><b>{done.length} мест, {totalQty} шт, {fmtKg(totalKg)} кг</b></div>
             </div>
           </div>
           {waiting ? (
-            <div className="panel" style={{ borderTop: '4px solid #005baf', alignSelf: 'start' }}>
+            <div className="panel tagp" style={{ borderTop: '4px solid #005baf', alignSelf: 'start' }}>
               <h3>Метка места {waiting.n}</h3>
               <div className="st" style={{ marginBottom: 12, color: '#005baf' }}><Radio />Ждём RFID-ридер: поднесите его к мешку</div>
               <label htmlFor="tagm" style={{ display: 'block', fontSize: 14, fontWeight: 600, color: '#3d4450', marginBottom: 6 }}>Ридер не прочитал? Введите номер с метки</label>
@@ -70,7 +70,7 @@ export default function Places({ intake, update, go, toast }: ScreenProps) {
               <p style={{ margin: '8px 0 0', fontSize: 13, color: '#5b6470' }}>Если метки нет. Штрихкод будет {intake.number}.{waiting.n}, его печатают на наклейке.</p>
             </div>
           ) : (
-            <div className="panel" style={{ alignSelf: 'start' }}>
+            <div className="panel tagp" style={{ alignSelf: 'start' }}>
               <h3>Все места с метками</h3>
               <p style={{ margin: 0, color: '#3d4450', fontSize: 15 }}>Новое место добавьте кнопкой «Добавить место» или «Скопировать».</p>
             </div>

@@ -47,7 +47,7 @@ export default function Admin() {
         <div className="user"><div className="ava">ЖК</div><div className="who"><b style={{ fontWeight: 600 }}>{ME}</b><small>заведующая складом</small></div></div>
       </header>
       {!cur ? (
-        <main className="content" style={{ maxWidth: 1200, width: '100%', margin: '0 auto' }}>
+        <main className="content"><div style={{ maxWidth: 1200, margin: '0 auto' }}>
           <h1 className="num" style={{ fontSize: 26, margin: '4px 0 12px' }}>Приёмки на проверке</h1>
           <nav className="steps" style={{ padding: 0, marginBottom: 16 }} aria-label="Разделы">
             {TABS.map((t) => (
@@ -77,7 +77,7 @@ export default function Admin() {
               </tbody>
             </table>
           )}
-        </main>
+        </div></main>
       ) : (
         <main className="act" style={{ alignContent: 'start' }}>
           <div>

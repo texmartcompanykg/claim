@@ -130,3 +130,28 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
   .act{grid-template-columns:1fr}
   .top .st{display:none}
 }
+/* Galaxy Tab Active5: 8", 1920×1200, в приложении около 1280×728 (альбом) и 800×1208 (портрет).
+   Шапка и низ с кнопками стоят на месте, прокручивается только середина. */
+.app{height:100vh;height:100dvh;min-height:0;overflow:hidden;touch-action:manipulation}
+.body{min-height:0;height:100%;overflow:hidden}
+.side .list{overflow:auto;flex:1}
+.main{min-height:0;height:100%;overflow:hidden}
+.main>.content,.app>.content,.app>.act,.app>main{overflow:auto;min-height:0}
+.places{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px}
+.tw{overflow-x:auto;border-radius:12px}
+.tw table{min-width:640px}
+@media (max-width:1200px){
+  .body{grid-template-columns:240px 1fr}
+  .places{grid-template-columns:1fr}
+  .places .tagp{order:-1}
+  .content,.head,.steps,.foot{padding-left:20px;padding-right:20px}
+  .head .num{font-size:26px}
+}
+@media (max-width:900px){.body{grid-template-columns:1fr}}
+.logo>span,.top .st,.who b,.tag{white-space:nowrap}
+@media (max-width:1200px){
+  .body{grid-template-columns:260px 1fr}
+  .top{gap:14px}
+  .top .wh{display:none}
+}
+@media (max-width:900px){.body{grid-template-columns:1fr}}
