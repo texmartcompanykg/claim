@@ -1,0 +1,1 @@
+{"root":["./src/App.tsx","./src/data.ts","./src/icons.tsx","./src/main.tsx","./src/screens/Check.tsx","./src/screens/Compare.tsx","./src/screens/Places.tsx","./src/screens/Requisites.tsx","./src/screens/Saved.tsx","./src/screens/Sign.tsx","./vite.config.ts","./capacitor.config.ts"],"version":"5.9.3"}

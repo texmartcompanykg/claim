@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Спецификатор</string>
+    <string name="title_activity_main">Спецификатор</string>
+    <string name="package_name">kg.redexpress.specifikator</string>
+    <string name="custom_url_scheme">kg.redexpress.specifikator</string>
+</resources>
