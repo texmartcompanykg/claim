@@ -1,4 +1,4 @@
-import { type Item, type Level, type Source, VERDICT, check } from '../rules';
+import { type Item, type Level, type Source, SOURCES, VERDICT, check } from '../rules';
 
 const CELL = { ok: ['ok', 'Совпадает'], minor: ['dr', 'Расходится'], critical: ['bad', 'Критично'] } as const;
 
@@ -12,14 +12,14 @@ export function Verdict({ level, note }: { level: Level; note?: string }) {
 
 export const LEVEL_TAG = { ok: ['ok', 'Соответствует'], minor: ['dr', 'Незначительные'], critical: ['bad', 'Критично'] } as const;
 
-export default function ComparisonTable({ sources }: { sources: Record<Source, Item> }) {
+export default function ComparisonTable({ sources }: { sources: Partial<Record<Source, Item>> }) {
   const { rows, level } = check(sources);
   const n = rows.filter((r) => r.level !== 'ok').length;
   return (
     <>
       <Verdict level={level} note={n ? `Расхождений: ${n}` : undefined} />
       <table className="cmp" style={{ marginTop: 12 }}>
-        <thead><tr><th>Поле</th><th>Честный знак</th><th>Бирка</th><th>Вшитый ярлык</th><th>Итог</th></tr></thead>
+        <thead><tr><th>Поле</th>{SOURCES.map((x) => <th key={x.id}>{x.title}</th>)}<th>Итог</th></tr></thead>
         <tbody>
           {rows.map((r) => (
             <tr key={r.id} className={r.level}>

@@ -3,6 +3,7 @@ const base = {
   cz: { brand: 'Frai', country: 'Кыргызстан', importer: 'ООО «Фрай»', size: '46', composition: 'Полиэстер 100%', color: 'Бежевый' },
   tag: { brand: 'FRAI', country: 'Сделано в Кыргызстане', importer: 'ООО Фрай', size: '46', composition: 'ПЭ 100%', color: 'Бежевый' },
   label: { brand: 'FRAI', size: '46', composition: 'Полиэстер 100%', eac: 'ЕАС' },
+  collar: { brand: 'Frai' },
 };
 const lvl = (patch: (b: typeof base) => void) => { const b = structuredClone(base); patch(b); return check(b).level; };
 const cases: [string, string, string][] = [
@@ -10,8 +11,9 @@ const cases: [string, string, string][] = [
   ['сокращения и ЕАС', lvl((b) => { Object.assign(b.cz, { name: 'Куртка женская', gender: 'Женский', eac: 'Есть' }); Object.assign(b.tag, { name: 'Куртка жен.', gender: 'Жен.', eac: 'ЕАС' }); }), 'ok'],
   ['цвет расходится', lvl((b) => { b.tag.color = 'Серый'; }), 'minor'],
   ['бренд на ярлыке другой', lvl((b) => { b.label.brand = 'Zara'; }), 'critical'],
-  ['в ЧЗ нет бренда, бирка = ярлык', lvl((b) => { b.cz.brand = ''; b.tag.brand = 'Nova'; b.label.brand = 'Nova'; }), 'ok'],
+  ['в ЧЗ нет бренда, бирка = ярлык', lvl((b) => { b.cz.brand = ''; b.tag.brand = 'Nova'; b.label.brand = 'Nova'; b.collar.brand = 'NOVA'; }), 'ok'],
   ['в ЧЗ нет бренда, бирка ≠ ярлык', lvl((b) => { b.cz.brand = ''; b.tag.brand = 'Nova'; b.label.brand = 'Zara'; }), 'critical'],
+  ['бренд на воротнике другой', lvl((b) => { b.collar.brand = 'Zara'; }), 'critical'],
   ['на ярлыке нет бренда', lvl((b) => { b.label.brand = ''; }), 'ok'],
   ['в ЧЗ Китай', lvl((b) => { b.cz.country = 'Китай'; }), 'critical'],
   ['на бирке нет страны', lvl((b) => { b.tag.country = ''; }), 'critical'],

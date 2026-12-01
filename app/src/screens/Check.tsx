@@ -15,6 +15,7 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
   const save = () => {
     if (!intake.models.length) return toast('Сверьте хотя бы одну модель: отсканируйте DataMatrix');
     const miss = missingPhotos(intake);
+    if (!miss.length && !intake.modelsDone) return toast('Снимите бирку следующей модели или нажмите «Других моделей нет»');
     if (miss.length) return toast(`Осталось снять: ${miss.length} фото. Следующее: «${miss[0].title}»`);
     if (checkModels(intake.models).level === 'critical') {
       toast('Критичные расхождения: приёмка ушла на решение проверяющему');
@@ -63,7 +64,6 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
                 </li>
               ))}
             </ul>
-            <button className="btn s" style={{ width: '100%', justifyContent: 'center' }} onClick={() => toast('Сканер DataMatrix подключим вместе с камерой. Новый артикул откроет новую модель')}>Сканировать DataMatrix</button>
           </div>
 
           <Photos intake={intake} update={update} />

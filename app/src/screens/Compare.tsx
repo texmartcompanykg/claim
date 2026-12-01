@@ -1,7 +1,7 @@
 import type { ScreenProps } from '../App';
 import { Back, Check as CheckIcon } from '../icons';
 import ComparisonTable from './ComparisonTable';
-import { check } from '../rules';
+import { SOURCES, check } from '../rules';
 
 export default function Compare({ intake, go }: ScreenProps) {
   const model = intake.models[intake.openModel] ?? intake.models[0];
@@ -14,9 +14,12 @@ export default function Compare({ intake, go }: ScreenProps) {
       </header>
       <div className="content" style={{ overflow: 'auto' }}>
         <div className="src">
-          <div className="srcc"><div className="thumb" />Скриншот Честного знака</div>
-          <div className="srcc"><div className="thumb" />Бирка с DataMatrix<br />0104630568338091</div>
-          <div className="srcc"><div className="thumb" />Вшитый ярлык</div>
+          {SOURCES.map((x) => (
+            <div className="srcc" key={x.id}>
+              {intake.photos[`${model.article}:${x.id}`]?.startsWith('data:') ? <img className="thumb" src={intake.photos[`${model.article}:${x.id}`]} alt="" /> : <div className="thumb" />}
+              {x.id === 'cz' ? 'Скриншот ЧЗ' : x.title}
+            </div>
+          ))}
         </div>
         <ComparisonTable sources={model.sources} />
       </div>

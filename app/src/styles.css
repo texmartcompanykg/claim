@@ -120,7 +120,7 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .cmp td{font-size:14px;padding:0 10px;height:40px}
 .src{display:flex;gap:10px;margin:0 0 12px}
 .srcc{flex:1;background:#fff;border-radius:12px;box-shadow:0 0 0 1px #e3e6ea;padding:10px 12px;display:flex;gap:10px;align-items:center;font-size:14px}
-.thumb{width:44px;height:44px;border-radius:8px;background:linear-gradient(135deg,#cfd6de,#e7ebef);flex:none}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;background:linear-gradient(135deg,#cfd6de,#e7ebef);flex:none}
 .toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#1a1d23;color:#fff;padding:12px 18px;border-radius:10px;font-size:15px;z-index:10}
 .sr{position:absolute;left:-9999px}
 @media (max-width:900px){

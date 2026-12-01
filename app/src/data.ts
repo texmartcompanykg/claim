@@ -30,6 +30,7 @@ export type Intake = {
   extra: string[];
   models: Model[];
   openModel: number;
+  modelsDone: boolean;
 };
 
 export const RATES = [
@@ -55,16 +56,18 @@ export const SHIFT = [
 ] as const;
 
 // Куртка Frai: Честный знак, бирка с DataMatrix 0104630568338091, вшитый ярлык.
-export const FRAI: Record<Source, Item> = {
+export const FRAI: Partial<Record<Source, Item>> = {
   cz: { brand: 'Frai', name: 'Куртка женская', gender: 'Женский', size: '46', color: 'Бежевый', composition: 'Полиэстер 100%', manufacturer: 'ИП Алиева Р.', importer: 'ООО «Фрай»', country: 'Кыргызстан', article: 'FR-2231', eac: 'Есть' },
   tag: { brand: 'FRAI', name: 'Куртка жен.', gender: 'Жен.', size: '46', color: 'Бежевый', composition: 'ПЭ 100%', manufacturer: 'ИП Алиева Раушан', importer: 'ООО Фрай', country: 'Сделано в Кыргызстане', article: 'FR-2213', eac: 'ЕАС' },
   label: { brand: 'FRAI', size: '46', composition: 'Полиэстер 100%', country: 'Сделано в Кыргызстане', eac: 'ЕАС' },
+  collar: { brand: 'FRAI' },
 };
 
-export const KIDDO: Record<Source, Item> = {
+export const KIDDO: Partial<Record<Source, Item>> = {
   cz: { brand: 'Kiddo', name: 'Ботинки детские', gender: 'Детский', size: '28', color: 'Синий', composition: 'Искусственная кожа', importer: 'ООО «Киддо»', country: 'Киргизия', article: 'KD-118', eac: 'Есть' },
   tag: { brand: 'Kiddo', name: 'Ботинки дет.', gender: 'Детский', size: '28', color: 'Синий', composition: 'Иск. кожа', importer: 'ООО Киддо', country: 'Сделано в Кыргызстане', article: 'KD-118', eac: 'ЕАС' },
   label: { brand: 'Kiddo', size: '28', composition: 'Искусственная кожа', eac: 'ЕАС' },
+  collar: { brand: 'Kiddo' },
 };
 
 export function newIntake(): Intake {
@@ -89,13 +92,14 @@ export function newIntake(): Intake {
     ],
     services: { bag_s: 0, bag_m: 2, bag_l: 0, bag_fabric: 1, box: 0 },
     pickup: false,
-    photos: { bags: 'demo', goods: 'demo', tags: 'demo', 'FR-2231:cz': 'demo' },
+    photos: { 'FR-2231:tag': 'demo', 'FR-2231:cz': 'demo', 'FR-2231:label': 'demo', 'FR-2231:collar': 'demo', 'KD-118:tag': 'demo', 'KD-118:cz': 'demo' },
     extra: [],
     models: [
       { name: 'Куртка женская Frai', article: 'FR-2231', bags: [1, 2], sources: FRAI },
       { name: 'Ботинки детские Kiddo', article: 'KD-118', bags: [3], sources: KIDDO },
     ],
     openModel: 0,
+    modelsDone: false,
   };
 }
 

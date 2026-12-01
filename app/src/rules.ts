@@ -1,7 +1,13 @@
 // Правила сверки товара: Честный знак, бирка с DataMatrix, вшитый ярлык.
 // Красное — критично, рекомендуем не принимать. Жёлтое — незначительное нарушение, принять можно.
 
-export type Source = 'cz' | 'tag' | 'label';
+export type Source = 'cz' | 'tag' | 'label' | 'collar';
+export const SOURCES: { id: Source; title: string }[] = [
+  { id: 'cz', title: 'Честный знак' },
+  { id: 'tag', title: 'Бирка' },
+  { id: 'label', title: 'Вшитый ярлык' },
+  { id: 'collar', title: 'Ярлык на воротнике' },
+];
 export type Level = 'ok' | 'minor' | 'critical';
 export type Item = Partial<Record<FieldId, string>>;
 export type FieldId =
@@ -64,10 +70,10 @@ const madeIn = (v?: string) => /(сделано|произведено|изго�
 // Производитель и импортёр: ФИО сравниваем по фамилии и инициалам.
 const person = (v?: string) => norm(v).replace(/^(ип|ооо|оао|зао|осоо)\s+/, '').split(' ').map((w, i) => (i ? w[0] : w)).join(' ');
 
-export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } {
+export function check(src: Partial<Record<Source, Item>>): { rows: Row[]; level: Level } {
   const rows = FIELDS.map(({ id, title }) => {
-    const [cz, tag, label] = [src.cz[id], src.tag[id], src.label[id]];
-    const r: Row = { id, title, values: [cz, tag, label], level: 'ok', note: '' };
+    const [cz, tag, label, collar] = SOURCES.map((x) => src[x.id]?.[id]);
+    const r: Row = { id, title, values: [cz, tag, label, collar], level: 'ok', note: '' };
     const set = (level: Level, note: string) => {
       if (level === 'critical' || r.level === 'ok') Object.assign(r, { level, note });
     };
@@ -77,8 +83,10 @@ export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } 
         if (!empty(cz)) {
           if (!empty(tag) && !same(cz, tag)) set('critical', 'Бренд на бирке не как в Честном знаке');
           if (!empty(label) && !same(cz, label)) set('critical', 'Бренд на вшитом ярлыке не как в Честном знаке');
-        } else if (!empty(tag) && !empty(label) && !same(tag, label)) {
-          set('critical', 'В Честном знаке бренда нет, а на бирке и ярлыке разные');
+          if (!empty(collar) && !same(cz, collar)) set('critical', 'Бренд на воротнике не как в Честном знаке');
+        } else {
+          const b = [tag, label, collar].filter((v) => !empty(v));
+          if (b.some((v) => !same(v, b[0]))) set('critical', 'В Честном знаке бренда нет, а на бирке и ярлыках разные');
         }
         break;
       case 'country': {
@@ -99,7 +107,7 @@ export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } 
           if (empty(label)) set('critical', 'На вшитом ярлыке обязателен: размер, состав и знак ЕАС');
         }
         if (id === 'eac') break; // знак ЕАС: важно только, что он есть
-        const filled = [cz, tag, label].filter((v) => !empty(v));
+        const filled = [cz, tag, label, collar].filter((v) => !empty(v));
         const eq = id === 'manufacturer' ? (a?: string, b?: string) => person(a) === person(b) || same(a, b) : same;
         if (filled.some((v) => !eq(v, filled[0]))) set('minor', 'Расходится');
       }
@@ -111,7 +119,7 @@ export function check(src: Record<Source, Item>): { rows: Row[]; level: Level } 
 }
 
 // Модель — товар с одним артикулом. Размеры одной модели сверяются один раз.
-export type Model = { name: string; article: string; bags: number[]; sources: Record<Source, Item> };
+export type Model = { name: string; article: string; bags: number[]; sources: Partial<Record<Source, Item>> };
 export const modelKey = (article: string) => norm(article).replace(/\s/g, '');
 
 const RANK: Record<Level, number> = { ok: 0, minor: 1, critical: 2 };

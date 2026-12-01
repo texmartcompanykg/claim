@@ -1,29 +1,34 @@
 import { useRef, useState } from 'react';
-import type { Intake } from '../data';
+import { type Intake, KIDDO } from '../data';
 import { Camera, Check as CheckIcon } from '../icons';
 
 export const MAX_PHOTOS = 20;
 
 type Slot = { id: string; title: string; hint: string; group: string; screenshot?: boolean };
 
-// Порядок съёмки: сначала общие фото, потом по каждой модели — ЧЗ, бирка, ярлык.
+// По каждой модели четыре фото по порядку. Бирка первая: по её DataMatrix приложение узнаёт модель.
+// Позже распознавание на планшете проверит, что на фото то, что просили, и предложит переснять.
+const KINDS = [
+  { kind: 'tag', title: 'Бирка с DataMatrix', hint: 'Код и текст бирки целиком' },
+  { kind: 'cz', title: 'Скриншот Честного знака', hint: 'Из приложения «Честный знак»', screenshot: true },
+  { kind: 'label', title: 'Вшитый ярлык', hint: 'Разверните, чтобы читался состав' },
+  { kind: 'collar', title: 'Ярлык на воротнике', hint: 'Бренд должен читаться' },
+];
+// Модели снимаются друг за другом. Следующая модель начинается с её бирки,
+// пока спецификатор не нажмёт «Других моделей нет».
 export function slotsOf(intake: Intake): Slot[] {
-  const common: Slot[] = [
-    { id: 'bags', title: 'Все мешки вместе', hint: 'Отойдите, чтобы в кадр вошли все места', group: 'Общие' },
-    { id: 'goods', title: 'Товар в открытом мешке', hint: 'Откройте любой мешок', group: 'Общие' },
-    { id: 'tags', title: 'Метки и штрихкоды на мешках', hint: 'Номера мешков должны читаться', group: 'Общие' },
-  ];
-  const models = intake.models.flatMap((m) => {
-    const group = `${m.name} · ${m.bags.length > 1 ? 'мешки' : 'мешок'} ${m.bags.join(', ')}`;
-    return [
-      { id: `${m.article}:cz`, title: 'Скриншот Честного знака', hint: 'Из приложения «Честный знак»', group, screenshot: true },
-      { id: `${m.article}:tag`, title: 'Бирка с DataMatrix', hint: 'Код и текст бирки целиком', group },
-      { id: `${m.article}:label`, title: 'Вшитый ярлык', hint: 'Разверните ярлык, чтобы читался состав', group },
-    ];
+  const slots: Slot[] = intake.models.flatMap((m, i) => {
+    const bags = m.bags.length ? ` · ${m.bags.length > 1 ? 'мешки' : 'мешок'} ${m.bags.join(', ')}` : '';
+    const group = `Модель ${i + 1}: ${m.name}${bags}`;
+    return KINDS.map((k) => ({ id: `${m.article}:${k.kind}`, title: k.title, hint: k.hint, group, screenshot: k.screenshot }));
   });
-  return [...common, ...models];
+  if (!intake.modelsDone) {
+    slots.push({ id: NEW, title: 'Бирка следующей модели', hint: 'Возьмите товар другой модели. Других нет — нажмите «Других моделей нет»', group: `Модель ${intake.models.length + 1}` });
+  }
+  return slots;
 }
-export const missingPhotos = (intake: Intake) => slotsOf(intake).filter((s) => !intake.photos[s.id]);
+const NEW = 'new';
+export const missingPhotos = (intake: Intake) => slotsOf(intake).filter((s) => s.id !== NEW && !intake.photos[s.id]);
 
 async function compress(file: File): Promise<string> {
   const img = await createImageBitmap(file);
@@ -52,7 +57,13 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
     const f = files?.[0];
     if (!f) return;
     const url = await compress(f);
-    if (active && target !== 'extra') update({ photos: { ...intake.photos, [active.id]: url } });
+    if (active?.id === NEW && target !== 'extra') {
+      // Тестовый режим: название и артикул потом возьмём из DataMatrix и скриншота ЧЗ.
+      const n = intake.models.length + 1;
+      const article = `TEST-${n}`;
+      const model = { name: `Модель ${n}`, article, bags: [], sources: structuredClone(KIDDO) };
+      update({ models: [...intake.models, model], photos: { ...intake.photos, [`${article}:tag`]: url } });
+    } else if (active && target !== 'extra') update({ photos: { ...intake.photos, [active.id]: url } });
     else update({ extra: [...intake.extra, url] });
     setTarget(null);
   };
@@ -68,6 +79,16 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
         </button>
       ) : (
         <div className="verdict ok"><CheckIcon />Все нужные фото сняты</div>
+      )}
+      {next?.id === NEW && (
+        <button className="btn" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => update({ modelsDone: true })}>
+          Других моделей нет
+        </button>
+      )}
+      {intake.modelsDone && (
+        <button className="btn s" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => update({ modelsDone: false })}>
+          Нашлась ещё модель
+        </button>
       )}
       <ol className="shots">
         {slots.map((s, i) => {
