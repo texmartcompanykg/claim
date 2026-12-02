@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { type Intake, newIntake, SHIFT } from './data';
+import { type Intake, newIntake, SHIFT, KIND_SHORT } from './data';
 import { Check as CheckIcon, Plus } from './icons';
 import Requisites from './screens/Requisites';
 import Places from './screens/Places';
@@ -73,15 +73,16 @@ export default function App() {
           <button className="new" onClick={() => { setIntake(newIntake()); setReached([]); setScreen('start'); toast('Новая приёмка создана'); }}><Plus />Новая приёмка</button>
           <h2>За смену: {SHIFT.length + 1} приёмок</h2>
           <ul className="list">
-            <li><button className="it on"><b>{intake.number}</b><span>{intake.clientCode} · {intake.places.length} места<em className={`tag ${STATUS.draft.cls}`} style={{ fontStyle: 'normal' }}>{STATUS.draft.text}</em></span></button></li>
+            <li><button className="it on"><b>{intake.number}</b><i className={`kindtag ${intake.kind}`}>{screen === 'start' ? 'Тип не выбран' : KIND_SHORT[intake.kind]}</i><span>{intake.clientCode} · {intake.places.length} места<em className={`tag ${STATUS.draft.cls}`} style={{ fontStyle: 'normal' }}>{STATUS.draft.text}</em></span></button></li>
             {SHIFT.map((s) => (
-              <li key={s.number}><button className="it"><b>{s.number}</b><span>{s.client} · {s.places} мест<em className={`tag ${STATUS[s.status].cls}`} style={{ fontStyle: 'normal' }}>{STATUS[s.status].text}</em></span></button></li>
+              <li key={s.number}><button className="it"><b>{s.number}</b><i className={`kindtag ${s.kind}`}>{KIND_SHORT[s.kind]}</i><span>{s.client} · {s.places} мест<em className={`tag ${STATUS[s.status].cls}`} style={{ fontStyle: 'normal' }}>{STATUS[s.status].text}</em></span></button></li>
             ))}
           </ul>
         </aside>
         <main className="main" style={screen === 'start' ? { gridTemplateRows: 'auto 1fr' } : undefined}>
           <div className="head"><div>
             <div className="num">{prefix}.<em>{stamp.slice(0, 10)}</em>{stamp.slice(10)}</div>
+            {screen !== 'start' && <span className={`kindbadge ${intake.kind}`}>{KIND_SHORT[intake.kind]}<small>{intake.rate}</small></span>}
             <div className="meta">Спецификация от {intake.createdAt} · номер создан на планшете</div>
           </div></div>
           {screen !== 'start' && <nav className="steps" aria-label="Шаги приёмки">

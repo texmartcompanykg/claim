@@ -7,7 +7,8 @@ import PartyMatch from './PartyMatch';
 export default function Requisites({ intake, update, go, toast }: ScreenProps) {
   // С фото: отправитель — изготовитель (поставщик), получатель — импортёр. У кода РВБ импортёр из ЧЗ
   // нужен только для сверки: получатель = отправитель (решение владельца 02.12.2026).
-  const src = intake.models[0]?.sources;
+  // Серый груз без фото: подсказок с фото нет.
+  const src = intake.kind === 'grey' ? undefined : intake.models[0]?.sources;
   const photoSender = src?.cz?.manufacturer || src?.tag?.manufacturer;
   const isRvb = intake.clientCode.trim().toUpperCase().startsWith('РВБ');
   const photoReceiver = isRvb ? undefined : src?.cz?.importer || src?.tag?.importer;

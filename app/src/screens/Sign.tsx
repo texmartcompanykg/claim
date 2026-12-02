@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../App';
-import { PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
+import { KIND_SHORT, PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Check as CheckIcon } from '../icons';
 import { sendToOneC, toOneC } from '../onec';
 
@@ -66,7 +66,8 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
           <dl className="kv">
             <dt>Отправитель</dt><dd>{intake.sender}</dd>
             <dt>Получатель</dt><dd>{intake.receiver}</dd>
-            <dt>Куда</dt><dd>{intake.city}, {intake.point}{intake.sc && `, СЦ ${intake.sc}`}</dd>
+            <dt>Куда</dt><dd>{intake.city}, {intake.point}{intake.point === 'Маркетплейс' && intake.sc && `, СЦ ${intake.sc}`}</dd>
+            <dt>Тип груза</dt><dd>{KIND_SHORT[intake.kind]}</dd>
             <dt>Вид расчёта</dt><dd>{intake.rate}</dd>
           </dl>
           <table>

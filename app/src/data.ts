@@ -53,12 +53,15 @@ export const SERVICES = [
 ];
 export const PICKUP_PRICE = 1000;
 
+// Короткая метка типа для шапки и списка приёмок.
+export const KIND_SHORT: Record<Kind, string> = { mp: 'Белый на МП', importer: 'Белый импортёру', grey: 'Серый' };
+
 export const SHIFT = [
-  { number: '26.20261201001840', client: 'МП1204', places: 12, status: 'sent' },
-  { number: '26.20261201001512', client: 'БМП330', places: 2, status: 'sent' },
-  { number: '26.20261201001105', client: 'МП2093', places: 7, status: 'queued' },
-  { number: '26.20261201000712', client: 'МП0811', places: 5, status: 'review' },
-  { number: '26.20261201000930', client: 'МП0457', places: 20, status: 'sent' },
+  { number: '26.20261201001840', client: 'МП1204', places: 12, status: 'sent', kind: 'mp' },
+  { number: '26.20261201001512', client: 'БМП330', places: 2, status: 'sent', kind: 'importer' },
+  { number: '26.20261201001105', client: 'МП2093', places: 7, status: 'queued', kind: 'grey' },
+  { number: '26.20261201000712', client: 'МП0811', places: 5, status: 'review', kind: 'mp' },
+  { number: '26.20261201000930', client: 'МП0457', places: 20, status: 'sent', kind: 'mp' },
 ] as const;
 
 // Куртка Frai: Честный знак, бирка с DataMatrix 0104630568338091, вшитый ярлык.

@@ -226,3 +226,12 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 /* Проверка товара: колонки прокручиваются отдельно, экран целиком не уезжает. */
 .goodsgrid{align-items:stretch}
 .goodsgrid>.panel{max-height:calc(var(--app-h,100vh) - 300px);overflow:auto}
+
+/* Тип груза: метка у номера спецификации и в списке приёмок */
+.kindbadge{display:inline-flex;align-items:baseline;gap:8px;align-self:center;padding:4px 12px;border-radius:99px;font-weight:700;font-size:14px;white-space:nowrap;background:#e6eef7;color:#005baf;border:1px solid #b9d0ea}
+.kindbadge small{font-weight:500;font-size:13px;color:#3d4450}
+.kindbadge.grey{background:#eceef1;color:#3d4450;border-color:#c7ccd3}
+.kindbadge.importer{background:#e8f5ee;color:#17703d;border-color:#b9e0c8}
+.kindtag{display:inline-block;font-style:normal;font-size:12px;font-weight:600;margin-top:2px;padding:1px 8px;border-radius:6px;background:#e6eef7;color:#005baf}
+.kindtag.grey{background:#eceef1;color:#3d4450}
+.kindtag.importer{background:#e8f5ee;color:#17703d}
