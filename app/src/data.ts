@@ -10,6 +10,7 @@ export type Place = {
 };
 
 export type Intake = {
+  guid: string;
   number: string;
   createdAt: string;
   sender: string;
@@ -73,6 +74,7 @@ export const KIDDO: Partial<Record<Source, Item>> = {
 
 export function newIntake(): Intake {
   return {
+    guid: crypto.randomUUID(),
     number: '26.20261201002215',
     createdAt: '01.12.2026, 00:22',
     sender: 'РВБ5599 ИП Алиева Раушан',

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../App';
 import { PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Check as CheckIcon } from '../icons';
+import { sendToOneC, toOneC } from '../onec';
 
 export default function Sign({ intake, go, toast }: ScreenProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -97,7 +98,14 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
       <div className="foot">
         <button className="btn" onClick={() => go('check')}><Back />Вернуть спецификатору</button>
         <div className="sp" />
-        <button className="btn p big" disabled={!ready} onClick={() => { toast('Подписано. Спецификация уйдёт в 1С, акт сохранится в PDF'); go('requisites'); }}><CheckIcon />Подписать</button>
+        <button className="btn p big" disabled={!ready} onClick={async () => {
+          try {
+            const [res] = await sendToOneC([toOneC(intake)]);
+            if (res.Ошибка) return toast(`1С не приняла: ${res.Ошибка}`);
+            toast(`Подписано. 1С приняла спецификацию ${res.Номер}`);
+            go('requisites');
+          } catch { toast('Нет связи с 1С. Спецификация сохранена и уйдёт, когда связь появится'); }
+        }}><CheckIcon />Подписать</button>
       </div>
     </div>
   );
