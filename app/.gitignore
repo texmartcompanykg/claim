@@ -5,3 +5,5 @@ android/app/build
 android/.gradle
 android/local.properties
 android/.idea
+.env.local
+.env.*.local
