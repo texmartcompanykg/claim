@@ -42,6 +42,18 @@ export function slotsOf(intake: Intake): Slot[] {
 const NEW = 'new';
 export const missingPhotos = (intake: Intake) => slotsOf(intake).filter((s) => s.id !== NEW && !intake.photos[s.id]);
 
+// Тестовая сборка (1С на заглушке): можно пройти шаг без камеры — фото из галереи или картинка-заглушка.
+const TEST_TOOLS = !import.meta.env.VITE_ONEC_URL;
+function testPhoto(title: string): string {
+  const c = document.createElement('canvas');
+  c.width = 480; c.height = 360;
+  const g = c.getContext('2d')!;
+  g.fillStyle = '#cfd6de'; g.fillRect(0, 0, c.width, c.height);
+  g.fillStyle = '#3d4450'; g.font = '600 26px sans-serif'; g.fillText('Тестовое фото', 24, 60);
+  g.font = '20px sans-serif'; g.fillText(title, 24, 100);
+  return c.toDataURL('image/jpeg', 0.7);
+}
+
 async function compress(file: File): Promise<string> {
   const img = await createImageBitmap(file);
   const k = Math.min(1, 1600 / Math.max(img.width, img.height));
@@ -69,8 +81,10 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
   const onFile = async (files: FileList | null) => {
     const f = files?.[0];
     if (!f) return;
-    const url = await compress(f);
-    if (active?.id === NEW && target !== 'extra') {
+    apply(await compress(f));
+  };
+  const apply = (url: string, slot = active, extra = target === 'extra') => {
+    if (slot?.id === NEW && !extra) {
       // Тестовый режим: название и артикул потом возьмём из DataMatrix и скриншота ЧЗ.
       const n = intake.models.length + 1;
       const article = `TEST-${n}`;
@@ -78,7 +92,7 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
       const models = kit !== undefined && last && last.kit === undefined ? [...intake.models.slice(0, -1), { ...last, kit }] : intake.models;
       const model = { name: `Модель ${n}`, article, bags: [], sources: structuredClone(KIDDO), kit };
       update({ models: [...models, model], photos: { ...intake.photos, [`${article}:tag`]: url }, nextIsKit: false });
-    } else if (active && target !== 'extra') update({ photos: { ...intake.photos, [active.id]: url } });
+    } else if (slot && !extra) update({ photos: { ...intake.photos, [slot.id]: url } });
     else update({ extra: [...intake.extra, url] });
     setTarget(null);
   };
@@ -128,6 +142,12 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
         })}
       </ol>
       <button className="btn s" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={() => { setTarget('extra'); cam.current?.click(); }}><Camera />Доп. фото{intake.extra.length ? ` (${intake.extra.length})` : ''}</button>
+      {TEST_TOOLS && next && (
+        <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
+          <button className="btn s" style={{ flex: 1, justifyContent: 'center' }} onClick={() => { setTarget(next.id); gallery.current?.click(); }}>Из галереи</button>
+          <button className="btn s" style={{ flex: 1, justifyContent: 'center' }} onClick={() => { apply(testPhoto(next.title), next, false); setTarget(null); }}>Тестовое фото</button>
+        </div>
+      )}
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
       <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
     </div>
