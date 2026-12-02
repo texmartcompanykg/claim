@@ -127,7 +127,7 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
           );
         })}
       </ol>
-XX
+      <button className="btn s" style={{ width: '100%', justifyContent: 'center', marginTop: 8 }} onClick={() => { setTarget('extra'); cam.current?.click(); }}><Camera />Доп. фото{intake.extra.length ? ` (${intake.extra.length})` : ''}</button>
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
       <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
     </div>

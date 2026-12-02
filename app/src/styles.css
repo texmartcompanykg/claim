@@ -222,3 +222,7 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .kindchip .btn.s{height:36px;font-size:14px}
 .goodsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
 .svcgrid{display:grid;grid-template-columns:minmax(0,640px)}
+.step:disabled{opacity:.5;cursor:not-allowed}
+/* Проверка товара: колонки прокручиваются отдельно, экран целиком не уезжает. */
+.goodsgrid{align-items:stretch}
+.goodsgrid>.panel{max-height:calc(var(--app-h,100vh) - 300px);overflow:auto}

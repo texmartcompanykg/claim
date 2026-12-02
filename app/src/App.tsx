@@ -37,6 +37,9 @@ export default function App() {
   const [intake, setIntake] = useState<Intake>(newIntake);
   const [screen, setScreen] = useState<Screen>('start');
   const [user, setUser] = useState<string | null>(null);
+  // Вперёд по вкладкам шагов — только на уже пройденные шаги; новый шаг открывает кнопка «Дальше» после проверок.
+  const [reached, setReached] = useState<Screen[]>([]);
+  const go = (s: Screen) => { setReached((r) => (r.includes(s) ? r : [...r, s])); setScreen(s); };
   const [message, setMessage] = useState<string | null>(null);
 
   const update = (patch: Partial<Intake>) => setIntake((i) => ({ ...i, ...patch }));
@@ -44,7 +47,7 @@ export default function App() {
     setMessage(text);
     window.setTimeout(() => setMessage(null), 2500);
   };
-  const props: ScreenProps = { intake, update, go: setScreen, toast };
+  const props: ScreenProps = { intake, update, go, toast };
 
   if (!user) return <Login onLogin={setUser} />;
   if (screen === 'compare') return <><Compare {...props} />{message && <div className="toast" role="status">{message}</div>}</>;
@@ -67,7 +70,7 @@ export default function App() {
       </header>
       <div className="body">
         <aside className="side" aria-label="Приёмки за смену">
-          <button className="new" onClick={() => { setIntake(newIntake()); setScreen('start'); toast('Новая приёмка создана'); }}><Plus />Новая приёмка</button>
+          <button className="new" onClick={() => { setIntake(newIntake()); setReached([]); setScreen('start'); toast('Новая приёмка создана'); }}><Plus />Новая приёмка</button>
           <h2>За смену: {SHIFT.length + 1} приёмок</h2>
           <ul className="list">
             <li><button className="it on"><b>{intake.number}</b><span>{intake.clientCode} · {intake.places.length} места<em className={`tag ${STATUS.draft.cls}`} style={{ fontStyle: 'normal' }}>{STATUS.draft.text}</em></span></button></li>
@@ -83,7 +86,7 @@ export default function App() {
           </div></div>
           {screen !== 'start' && <nav className="steps" aria-label="Шаги приёмки">
             {STEPS.map((s, i) => (
-              <button key={s.id} className={`step ${i === stepIndex ? 'on' : i < stepIndex ? 'done' : ''}`} aria-current={i === stepIndex ? 'step' : undefined} onClick={() => setScreen(s.id)}>
+              <button key={s.id} className={`step ${i === stepIndex ? 'on' : i < stepIndex ? 'done' : ''}`} aria-current={i === stepIndex ? 'step' : undefined} disabled={i > stepIndex && !reached.includes(s.id)} onClick={() => setScreen(s.id)}>
                 <i>{i < stepIndex ? <CheckIcon size={14} /> : i + 1}</i>{s.title}
               </button>
             ))}
