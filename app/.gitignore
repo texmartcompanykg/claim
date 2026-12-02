@@ -7,3 +7,4 @@ android/local.properties
 android/.idea
 .env.local
 .env.*.local
+*.tsbuildinfo
