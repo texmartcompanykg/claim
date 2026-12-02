@@ -6,7 +6,7 @@
 
 body{margin:0;background:#f7f7f7}
 *{box-sizing:border-box}
-.app{min-height:100vh;background:#f7f7f7;color:#1a1d23;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.4;display:grid;grid-template-rows:64px 1fr;font-variant-numeric:tabular-nums}
+.app{min-height:100vh;background:#f7f7f7;color:#1a1d23;font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.4;display:grid;grid-template-rows:48px 1fr;font-variant-numeric:tabular-nums}
 :focus-visible{outline:3px solid #005baf;outline-offset:2px}
 button,input,textarea{font:inherit;color:inherit}
 .top{background:#fff;display:flex;align-items:center;gap:20px;padding:0 20px;border-bottom:1px solid #e3e6ea}
@@ -99,9 +99,9 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .sum span{color:#5b6470}
 .warn{background:#fff3d6;color:#6b4600;border-radius:10px;padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
 
-.app.client{grid-template-rows:64px 1fr auto}
+.app.client{grid-template-rows:48px 1fr auto}
 .main{min-width:0}
-.body{min-height:calc(var(--app-h,100vh) - 64px)}
+.body{min-height:calc(var(--app-h,100vh) - 48px)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .cell input,.inp input{border:0;outline:0;background:none;width:100%;height:100%;font:inherit}
 .cellin{height:44px;border:1px solid #c9d0d8;border-radius:8px;padding:0 10px;width:100%;font:inherit;background:#fff}
@@ -178,3 +178,26 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .sheet h3{margin:0 0 12px;font:700 17px Inter}
 .pick{display:flex;gap:12px;width:100%;min-height:52px;align-items:center;border:1px solid #c9d0d8;border-radius:10px;background:#fff;padding:0 14px;margin-top:8px;font-size:16px;cursor:pointer;text-align:left}
 .pick b{color:#005baf;min-width:80px}
+
+/* Компактная шапка и шаги (владелец 02.12.2026): вся рабочая область — на одном экране без прокрутки. */
+.top{gap:16px;padding:0 16px}
+.logo{font-size:18px}.logo small{font-size:13px;padding-left:8px}
+.top .st{font-size:13px}
+.ava{width:32px;height:32px;font-size:13px}.who b{font-size:13px}.who small{font-size:12px}
+.head{padding:8px 24px 0}
+.head>div{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+.num{font-size:22px;line-height:1.2}
+.meta{margin-top:0;font-size:13px}
+.steps{padding:0 24px}
+.step{height:40px;padding:0 14px;font-size:14px;gap:8px}
+.step i{width:22px;height:22px;font-size:12px}
+.content{padding:12px 24px}
+.foot{padding:8px 24px}
+.btn.big{height:48px;font-size:16px;padding:0 24px}
+.grid{gap:10px 20px}
+.f label{margin-bottom:4px}
+.inp{height:46px}
+.rate{height:44px}
+.new{height:44px;margin:12px 12px 4px;font-size:16px}
+.side h2{margin:12px 16px 6px}
+.it{min-height:56px;padding:8px 12px}
