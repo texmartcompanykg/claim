@@ -5,7 +5,8 @@ import Saved from './Saved';
 import PartyMatch from './PartyMatch';
 
 export default function Requisites({ intake, update, go, toast }: ScreenProps) {
-  // С фото: отправитель — изготовитель (поставщик), получатель — импортёр. У кода РВБ получатель не импортёр с бирки.
+  // С фото: отправитель — изготовитель (поставщик), получатель — импортёр. У кода РВБ импортёр из ЧЗ
+  // нужен только для сверки: получатель = отправитель (решение владельца 02.12.2026).
   const src = intake.models[0]?.sources;
   const photoSender = src?.cz?.manufacturer || src?.tag?.manufacturer;
   const isRvb = intake.clientCode.trim().toUpperCase().startsWith('РВБ');
@@ -19,7 +20,7 @@ export default function Requisites({ intake, update, go, toast }: ScreenProps) {
         <div className="grid">
           <Field label="Отправитель" id="snd" value={intake.sender} onChange={(v) => update({ sender: v })} search />
           <Field label="Получатель" id="rcv" value={intake.receiver} onChange={(v) => update({ receiver: v })} search />
-          <PartyMatch role="Отправитель" fromPhoto={photoSender} value={intake.sender} onPick={(c) => update({ sender: `${c.code} ${c.name}` })} />
+          <PartyMatch role="Отправитель" fromPhoto={photoSender} value={intake.sender} onPick={(c) => update(isRvb ? { sender: `${c.code} ${c.name}`, receiver: `${c.code} ${c.name}` } : { sender: `${c.code} ${c.name}` })} />
           <PartyMatch role="Получатель" fromPhoto={photoReceiver} value={intake.receiver} onPick={(c) => update({ receiver: `${c.code} ${c.name}` })} />
           <Field label="Город назначения" id="city" value={intake.city} onChange={(v) => update({ city: v })} />
           <Field label="Пункт назначения" id="point" value={intake.point} onChange={(v) => update({ point: v })} hint={`склад ${intake.warehouse}`} />
