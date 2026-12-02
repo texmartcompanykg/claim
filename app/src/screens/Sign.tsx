@@ -13,9 +13,8 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
 
   useEffect(() => {
     const c = canvas.current!;
-    const r = c.getBoundingClientRect();
-    c.width = r.width * devicePixelRatio;
-    c.height = r.height * devicePixelRatio;
+    c.width = c.offsetWidth * devicePixelRatio;
+    c.height = c.offsetHeight * devicePixelRatio;
     const ctx = c.getContext('2d')!;
     ctx.scale(devicePixelRatio, devicePixelRatio);
     ctx.lineWidth = 2.5;
@@ -24,8 +23,11 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
   }, []);
 
   const pos = (e: React.PointerEvent) => {
-    const r = canvas.current!.getBoundingClientRect();
-    return [e.clientX - r.left, e.clientY - r.top] as const;
+    // Экран может быть уменьшен (zoom в main.tsx): переводим точку касания в координаты холста.
+    const c = canvas.current!;
+    const r = c.getBoundingClientRect();
+    const k = c.offsetWidth / r.width;
+    return [(e.clientX - r.left) * k, (e.clientY - r.top) * k] as const;
   };
   const down = (e: React.PointerEvent) => {
     canvas.current!.setPointerCapture(e.pointerId);

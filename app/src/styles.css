@@ -101,7 +101,7 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 
 .app.client{grid-template-rows:64px 1fr auto}
 .main{min-width:0}
-.body{min-height:calc(100vh - 64px)}
+.body{min-height:calc(var(--app-h,100vh) - 64px)}
 .btn[disabled]{opacity:.45;cursor:not-allowed}
 .cell input,.inp input{border:0;outline:0;background:none;width:100%;height:100%;font:inherit}
 .cellin{height:44px;border:1px solid #c9d0d8;border-radius:8px;padding:0 10px;width:100%;font:inherit;background:#fff}
@@ -132,7 +132,7 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 }
 /* Galaxy Tab Active5: 8", 1920×1200, в приложении около 1280×728 (альбом) и 800×1208 (портрет).
    Шапка и низ с кнопками стоят на месте, прокручивается только середина. */
-.app{height:100vh;height:100dvh;min-height:0;overflow:hidden;touch-action:manipulation}
+.app{height:100vh;height:var(--app-h,100dvh);min-height:0;overflow:hidden;touch-action:manipulation}
 .body{min-height:0;height:100%;overflow:hidden}
 .side .list{overflow:auto;flex:1}
 .main{min-height:0;height:100%;overflow:hidden}
