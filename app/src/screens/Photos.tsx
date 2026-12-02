@@ -16,12 +16,18 @@ const KINDS = [
 ];
 // Модели снимаются друг за другом. Следующая модель начинается с её бирки,
 // пока спецификатор не нажмёт «Других моделей нет».
+// Код РВБ: одна поставка WB = одна спецификация, поэтому на спецификацию одно фото короба
+// с наклейкой поставки (решение владельца 02.12.2026).
+export const needsSupplyBox = (intake: Intake) => intake.clientCode.trim().toUpperCase().startsWith('РВБ');
+const SUPPLY_BOX: Slot = { id: 'supply:box', title: 'Короб с наклейкой поставки', hint: 'Номер поставки WB должен читаться', group: 'Поставка WB' };
+
 export function slotsOf(intake: Intake): Slot[] {
-  const slots: Slot[] = intake.models.flatMap((m, i) => {
+  const slots: Slot[] = needsSupplyBox(intake) ? [SUPPLY_BOX] : [];
+  slots.push(...intake.models.flatMap((m, i) => {
     const bags = m.bags.length ? ` · ${m.bags.length > 1 ? 'мешки' : 'мешок'} ${m.bags.join(', ')}` : '';
     const group = `Модель ${i + 1}: ${m.name}${bags}`;
     return KINDS.map((k) => ({ id: `${m.article}:${k.kind}`, title: k.title, hint: k.hint, group, screenshot: k.screenshot }));
-  });
+  }));
   if (!intake.modelsDone) {
     slots.push({ id: NEW, title: 'Бирка следующей модели', hint: 'Возьмите товар другой модели. Других нет — нажмите «Других моделей нет»', group: `Модель ${intake.models.length + 1}` });
   }
