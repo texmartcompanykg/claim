@@ -2,8 +2,6 @@ import { useRef, useState } from 'react';
 import { type Intake, KIDDO } from '../data';
 import { Camera, Check as CheckIcon } from '../icons';
 
-export const MAX_PHOTOS = 20;
-
 type Slot = { id: string; title: string; hint: string; group: string; screenshot?: boolean };
 
 // По каждой модели четыре фото по порядку. Бирка первая: по её DataMatrix приложение узнаёт модель.
@@ -15,7 +13,8 @@ const KINDS = [
   { kind: 'collar', title: 'Ярлык на воротнике', hint: 'Бренд должен читаться' },
 ];
 // Модели снимаются друг за другом. Следующая модель начинается с её бирки,
-// пока спецификатор не нажмёт «Других моделей нет».
+// пока спецификатор не нажмёт «Других моделей нет». Комплект: у каждого изделия
+// свои четыре фото и своя сверка (решение владельца 02.12.2026). Лимита фото нет.
 // Код РВБ: одна поставка WB = одна спецификация, поэтому на спецификацию одно фото короба
 // с наклейкой поставки (решение владельца 02.12.2026).
 export const needsSupplyBox = (intake: Intake) => intake.clientCode.trim().toUpperCase().startsWith('РВБ');
@@ -23,13 +22,20 @@ const SUPPLY_BOX: Slot = { id: 'supply:box', title: 'Короб с наклей�
 
 export function slotsOf(intake: Intake): Slot[] {
   const slots: Slot[] = needsSupplyBox(intake) ? [SUPPLY_BOX] : [];
+  let n = 0;
   slots.push(...intake.models.flatMap((m, i) => {
+    const prev = intake.models[i - 1];
+    const sameKit = m.kit !== undefined && prev?.kit === m.kit;
+    if (!sameKit) n++;
+    const part = m.kit !== undefined ? `, изделие ${intake.models.slice(0, i + 1).filter((x) => x.kit === m.kit).length} комплекта` : '';
     const bags = m.bags.length ? ` · ${m.bags.length > 1 ? 'мешки' : 'мешок'} ${m.bags.join(', ')}` : '';
-    const group = `Модель ${i + 1}: ${m.name}${bags}`;
+    const group = `Модель ${n}${part}: ${m.name}${bags}`;
     return KINDS.map((k) => ({ id: `${m.article}:${k.kind}`, title: k.title, hint: k.hint, group, screenshot: k.screenshot }));
   }));
   if (!intake.modelsDone) {
-    slots.push({ id: NEW, title: 'Бирка следующей модели', hint: 'Возьмите товар другой модели. Других нет — нажмите «Других моделей нет»', group: `Модель ${intake.models.length + 1}` });
+    slots.push(intake.nextIsKit
+      ? { id: NEW, title: 'Бирка следующего изделия комплекта', hint: 'Снимите бирку другого изделия из этого комплекта', group: 'Изделие комплекта' }
+      : { id: NEW, title: 'Бирка следующей модели', hint: 'Возьмите товар другой модели. Других нет — нажмите «Других моделей нет»', group: `Модель ${n + 1}` });
   }
   return slots;
 }
@@ -54,6 +60,7 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
   const [target, setTarget] = useState<string | null>(null);
   const active = slots.find((s) => s.id === target) ?? next;
   const total = Object.keys(intake.photos).length + intake.extra.length;
+  const last = intake.models[intake.models.length - 1];
 
   const shoot = (slot?: Slot) => {
     setTarget(slot?.id ?? null);
@@ -67,8 +74,10 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
       // Тестовый режим: название и артикул потом возьмём из DataMatrix и скриншота ЧЗ.
       const n = intake.models.length + 1;
       const article = `TEST-${n}`;
-      const model = { name: `Модель ${n}`, article, bags: [], sources: structuredClone(KIDDO) };
-      update({ models: [...intake.models, model], photos: { ...intake.photos, [`${article}:tag`]: url } });
+      const kit = intake.nextIsKit && last ? last.kit ?? Math.max(0, ...intake.models.map((m) => m.kit ?? 0)) + 1 : undefined;
+      const models = kit !== undefined && last && last.kit === undefined ? [...intake.models.slice(0, -1), { ...last, kit }] : intake.models;
+      const model = { name: `Модель ${n}`, article, bags: [], sources: structuredClone(KIDDO), kit };
+      update({ models: [...models, model], photos: { ...intake.photos, [`${article}:tag`]: url }, nextIsKit: false });
     } else if (active && target !== 'extra') update({ photos: { ...intake.photos, [active.id]: url } });
     else update({ extra: [...intake.extra, url] });
     setTarget(null);
@@ -77,7 +86,7 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
   let group = '';
   return (
     <div className="panel">
-      <h3>Фото · {total} из {MAX_PHOTOS}</h3>
+      <h3>Фото · {total}</h3>
       {next ? (
         <button className="btn p" style={{ width: '100%', height: 'auto', minHeight: 56, padding: '8px 14px', justifyContent: 'flex-start', textAlign: 'left', whiteSpace: 'normal' }} onClick={() => shoot(next)}>
           <Camera />
@@ -86,8 +95,13 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
       ) : (
         <div className="verdict ok"><CheckIcon />Все нужные фото сняты</div>
       )}
+      {next?.id === NEW && last && (
+        <button className="btn" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => update({ nextIsKit: !intake.nextIsKit })}>
+          {intake.nextIsKit ? 'Нет, это другая модель' : 'Это комплект: следующее изделие'}
+        </button>
+      )}
       {next?.id === NEW && (
-        <button className="btn" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => update({ modelsDone: true })}>
+        <button className="btn" style={{ width: '100%', marginTop: 8, justifyContent: 'center' }} onClick={() => update({ modelsDone: true, nextIsKit: false })}>
           Других моделей нет
         </button>
       )}
@@ -113,7 +127,7 @@ export default function Photos({ intake, update }: { intake: Intake; update: (p:
           );
         })}
       </ol>
-      {total < MAX_PHOTOS && <button className="btn s" style={{ width: '100%', justifyContent: 'center' }} onClick={() => { setTarget('extra'); cam.current?.click(); }}><Camera />Доп. фото{intake.extra.length ? ` (${intake.extra.length})` : ''}</button>}
+XX
       <input ref={cam} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
       <input ref={gallery} type="file" accept="image/*" hidden onChange={(e) => { onFile(e.target.files); e.target.value = ''; }} />
     </div>

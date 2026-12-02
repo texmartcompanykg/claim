@@ -31,6 +31,7 @@ export type Intake = {
   models: Model[];
   openModel: number;
   modelsDone: boolean;
+  nextIsKit?: boolean;
 };
 
 export const RATES = [

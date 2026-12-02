@@ -18,8 +18,8 @@ export default function Check({ intake, update, go, toast }: ScreenProps) {
     if (!miss.length && !intake.modelsDone) return toast('Снимите бирку следующей модели или нажмите «Других моделей нет»');
     if (miss.length) return toast(`Осталось снять: ${miss.length} фото. Следующее: «${miss[0].title}»`);
     if (checkModels(intake.models).level === 'critical') {
-      toast('Критичные расхождения: приёмка ушла на решение проверяющему');
-      return go('requisites');
+      // Решение владельца 02.12.2026: пока проверяющий не решит, приёмка не сохраняется и акт не подписывается.
+      return toast('Критично: приёмка ждёт решения проверяющего. Пока он не решит, она не сохраняется и акт не подписывается');
     }
     go('sign');
   };
