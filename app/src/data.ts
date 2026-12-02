@@ -9,8 +9,17 @@ export type Place = {
   tag?: { kind: 'rfid' | 'barcode'; code: string };
 };
 
+export type Kind = 'mp' | 'importer' | 'grey';
+export const KIND_TITLE: Record<Kind, string> = { mp: 'Белый на маркетплейс', importer: 'Белый импортёру', grey: 'Серый' };
+export const RATES_BY_KIND: Record<Kind, string[]> = {
+  mp: ['Белый до МП'],
+  importer: ['Белый до склада', 'Белый вес-габарит', 'Белый до МП'],
+  grey: ['Серый до склада', 'Серый до МП', 'Серый вес-габарит'],
+};
+
 export type Intake = {
   guid: string;
+  kind: Kind;
   number: string;
   createdAt: string;
   sender: string;
@@ -34,11 +43,6 @@ export type Intake = {
   modelsDone: boolean;
   nextIsKit?: boolean;
 };
-
-export const RATES = [
-  'Белый до склада', 'Белый до МП', 'Белый вес-габарит',
-  'Серый до склада', 'Серый до МП', 'Серый вес-габарит',
-];
 
 export const SERVICES = [
   { id: 'bag_s', name: 'Мешок маленький', price: 150 },
@@ -75,6 +79,7 @@ export const KIDDO: Partial<Record<Source, Item>> = {
 export function newIntake(): Intake {
   return {
     guid: crypto.randomUUID(),
+    kind: 'mp',
     number: '26.20261201002215',
     createdAt: '01.12.2026, 00:22',
     sender: 'РВБ5599 ИП Алиева Раушан',
@@ -84,7 +89,7 @@ export function newIntake(): Intake {
     warehouse: 'Москва МП',
     sc: 'Электросталь',
     wbSupply: '28471935',
-    rate: 'Серый до МП',
+    rate: 'Белый до МП',
     payer: 'receiver',
     comment: 'выезд 4 короб',
     clientCode: 'РВБ5599',

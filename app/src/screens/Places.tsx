@@ -81,7 +81,7 @@ export default function Places({ intake, update, go, toast }: ScreenProps) {
         <button className="btn" onClick={() => go('requisites')}><Back />Реквизиты</button>
         <Saved />
         <div className="sp" />
-        <button className="btn p big" onClick={() => (incomplete ? toast('У каждого места нужны товар, количество, вес и метка') : go('check'))}>Далее: услуги и проверка <Next /></button>
+        <button className="btn p big" onClick={() => (incomplete ? toast('У каждого места нужны товар, количество, вес и метка') : go('check'))}>Далее: услуги <Next /></button>
       </div>
     </>
   );

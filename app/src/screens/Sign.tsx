@@ -105,7 +105,7 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
             const [res] = await sendToOneC([toOneC(intake)]);
             if (res.Ошибка) return toast(`1С не приняла: ${res.Ошибка}`);
             toast(`Подписано. 1С приняла спецификацию ${res.Номер}`);
-            go('requisites');
+            go('start');
           } catch { toast('Нет связи с 1С. Спецификация сохранена и уйдёт, когда связь появится'); }
         }}><CheckIcon />Подписать</button>
       </div>

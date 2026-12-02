@@ -9,7 +9,7 @@ export default function Compare({ intake, go }: ScreenProps) {
   return (
     <div className="app client">
       <header className="top">
-        <button className="btn s" onClick={() => go('check')}><Back />Назад</button>
+        <button className="btn s" onClick={() => go('goods')}><Back />Назад</button>
         <div><div className="num" style={{ fontSize: 22 }}>Сверка с Честным знаком</div><div className="meta" style={{ margin: 0 }}>Модель {intake.openModel + 1} из {intake.models.length}: {model.name}, артикул {model.article}</div></div>
       </header>
       <div className="content" style={{ overflow: 'auto' }}>
@@ -26,7 +26,7 @@ export default function Compare({ intake, go }: ScreenProps) {
       <div className="foot">
         {level === 'critical' && <div className="warn" style={{ background: '#fde5e5', color: '#b3261e' }}>Есть критичные расхождения. После сохранения вся приёмка уйдёт на решение проверяющему.</div>}
         <div className="sp" />
-        <button className="btn p big" onClick={() => go('check')}><CheckIcon />Готово</button>
+        <button className="btn p big" onClick={() => go('goods')}><CheckIcon />Готово</button>
       </div>
     </div>
   );

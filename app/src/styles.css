@@ -201,3 +201,24 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .new{height:44px;margin:12px 12px 4px;font-size:16px}
 .side h2{margin:12px 16px 6px}
 .it{min-height:56px;padding:8px 12px}
+
+/* Первый экран «Какой груз», вход, шаг «Проверка товара» */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tile{text-align:left;background:#fff;border:0;border-radius:16px;box-shadow:0 0 0 1px #e3e6ea;border-top:6px solid var(--c);padding:18px;display:flex;flex-direction:column;gap:6px;cursor:pointer;min-height:360px;font:inherit;color:#1a1d23}
+.tile.on{box-shadow:0 0 0 2px var(--c)}
+.tile b{font-family:Nunito,sans-serif;font-weight:900;font-size:22px;color:var(--c)}
+.tile .sub{font-size:15px;font-weight:600}
+.tile ul{margin:8px 0 0;padding-left:18px;font-size:15px;line-height:1.6;color:#3d4450;flex:1}
+.tile .go{display:flex;align-items:center;gap:6px;color:var(--c);font-weight:700}
+.loginwrap{min-height:var(--app-h,100vh);display:grid;place-items:center;background:#eef3f9;padding:16px}
+.logincard{width:min(440px,100%);background:#fff;border-radius:20px;box-shadow:0 10px 40px rgba(0,40,90,.12);padding:28px 32px}
+.logincard h1{font:900 28px Nunito,sans-serif;margin:20px 0 4px;text-align:center}
+.logincard input.inp{font-size:16px}
+.inp.bad{border-color:#d33}
+.loginerr{margin:12px 0 0;font-size:14px;color:#a12626;background:#fbebeb;border-radius:8px;padding:8px 12px}
+.goodsbar{display:flex;gap:12px;align-items:stretch;margin-bottom:12px}
+.goodsbar>*:last-child{flex:1;margin:0}
+.kindchip{display:flex;align-items:center;gap:10px;background:#e6eef7;color:#005baf;border-radius:12px;padding:0 6px 0 14px;font-weight:700;font-size:15px;white-space:nowrap}
+.kindchip .btn.s{height:36px;font-size:14px}
+.goodsgrid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.svcgrid{display:grid;grid-template-columns:minmax(0,640px)}

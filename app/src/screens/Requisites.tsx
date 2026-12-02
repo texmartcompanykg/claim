@@ -1,5 +1,5 @@
 import type { ScreenProps } from '../App';
-import { RATES } from '../data';
+import { RATES_BY_KIND } from '../data';
 import { Next, Search } from '../icons';
 import Saved from './Saved';
 import PartyMatch from './PartyMatch';
@@ -30,7 +30,7 @@ export default function Requisites({ intake, update, go, toast }: ScreenProps) {
           </>}
           <div className="f full"><label>Вид расчёта</label>
             <div className="rates" role="group" aria-label="Вид расчёта">
-              {RATES.map((r) => (
+              {RATES_BY_KIND[intake.kind].map((r) => (
                 <button key={r} className={`rate${intake.rate === r ? ' on' : ''}`} aria-pressed={intake.rate === r} onClick={() => update({ rate: r })}>{r}</button>
               ))}
             </div>
