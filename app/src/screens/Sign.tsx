@@ -76,7 +76,6 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
         </div>
         <div className="panel" style={{ alignSelf: 'start' }}>
           <h3>Стоимость</h3>
-          <div className="sum"><span>Перевозка</span><b>сообщит офис</b></div>
           {services.map((s) => <div className="sum" key={s.id}><span>{s.name} × {intake.services[s.id]}</span><b>{fmtRub(s.price * intake.services[s.id])}</b></div>)}
           {intake.pickup && <div className="sum"><span>Забор груза</span><b>{fmtRub(PICKUP_PRICE)}</b></div>}
           <div className="sum"><span>Доп. услуги итого</span><b>{fmtRub(svcTotal)}</b></div>
