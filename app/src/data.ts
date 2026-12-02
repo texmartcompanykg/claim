@@ -107,3 +107,13 @@ export function newIntake(): Intake {
 export const num = (s: string) => Number(s.replace(',', '.')) || 0;
 export const fmtKg = (v: number) => v.toFixed(1).replace('.', ',');
 export const fmtRub = (v: number) => v.toLocaleString('ru-RU') + ' ₽';
+
+// Тестовый справочник клиентов 1С. Позже — GET /clients.
+export type Client = { code: string; name: string };
+export const CLIENTS: Client[] = [
+  { code: 'РВБ5599', name: 'ИП Алиева Раушан' },
+  { code: 'БМП1102', name: 'ИП Алиева Раушан Маратовна' },
+  { code: 'МП0457', name: 'ИП Алиев Руслан' },
+  { code: 'Б2210', name: 'ООО «Фрай»' },
+  { code: 'РВБ1916', name: 'ИП Карымшакова Жанылай Уранбековна' },
+];

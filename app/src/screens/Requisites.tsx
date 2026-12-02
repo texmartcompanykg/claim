@@ -2,8 +2,14 @@ import type { ScreenProps } from '../App';
 import { RATES } from '../data';
 import { Next, Search } from '../icons';
 import Saved from './Saved';
+import PartyMatch from './PartyMatch';
 
 export default function Requisites({ intake, update, go, toast }: ScreenProps) {
+  // С фото: отправитель — изготовитель (поставщик), получатель — импортёр. У кода РВБ получатель не импортёр с бирки.
+  const src = intake.models[0]?.sources;
+  const photoSender = src?.cz?.manufacturer || src?.tag?.manufacturer;
+  const isRvb = intake.clientCode.trim().toUpperCase().startsWith('РВБ');
+  const photoReceiver = isRvb ? undefined : src?.cz?.importer || src?.tag?.importer;
   const isMarketplace = intake.point === 'Маркетплейс';
   const missing = [intake.sender, intake.receiver, intake.city, intake.point, intake.rate, ...(isMarketplace ? [intake.sc, intake.wbSupply] : [])].some((v) => !v.trim());
 
@@ -13,6 +19,8 @@ export default function Requisites({ intake, update, go, toast }: ScreenProps) {
         <div className="grid">
           <Field label="Отправитель" id="snd" value={intake.sender} onChange={(v) => update({ sender: v })} search />
           <Field label="Получатель" id="rcv" value={intake.receiver} onChange={(v) => update({ receiver: v })} search />
+          <PartyMatch role="Отправитель" fromPhoto={photoSender} value={intake.sender} onPick={(c) => update({ sender: `${c.code} ${c.name}` })} />
+          <PartyMatch role="Получатель" fromPhoto={photoReceiver} value={intake.receiver} onPick={(c) => update({ receiver: `${c.code} ${c.name}` })} />
           <Field label="Город назначения" id="city" value={intake.city} onChange={(v) => update({ city: v })} />
           <Field label="Пункт назначения" id="point" value={intake.point} onChange={(v) => update({ point: v })} hint={`склад ${intake.warehouse}`} />
           {isMarketplace && <>
