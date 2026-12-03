@@ -11,6 +11,7 @@ WORKDIR /srv
 COPY server/package.json server/
 RUN cd server && npm install --omit=dev
 COPY server/ server/
+COPY app/package.json app/  # "type": "module" — иначе общий код app/src не загрузится
 COPY app/src/ app/src/
 COPY --from=web /srv/app/dist app/dist
 ENV NODE_ENV=production DATA_DIR=/data PORT=8080 NODE_NO_WARNINGS=1
