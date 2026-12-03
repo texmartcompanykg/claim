@@ -65,6 +65,13 @@ const brief = (r: Rec) => ({
 });
 
 async function api(req: IncomingMessage, res: ServerResponse, path: string) {
+  // Планшет (Capacitor) ходит с другого источника (https://localhost): разрешаем ему адреса планшетов, не админки.
+  if (!path.startsWith('/api/admin')) {
+    res.setHeader('Access-Control-Allow-Origin', '*');
+    res.setHeader('Access-Control-Allow-Headers', 'Authorization, Content-Type');
+    res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+    if (req.method === 'OPTIONS') { res.writeHead(204); return res.end(); }
+  }
   // Планшеты
   if (path === '/api/intakes' && req.method === 'POST') {
     if (!tabletOk(req.headers.authorization)) return json(res, 401, { error: 'Нет доступа' });
