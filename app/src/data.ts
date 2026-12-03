@@ -118,7 +118,7 @@ export const num = (s: string) => Number(s.replace(',', '.')) || 0;
 export const fmtKg = (v: number) => v.toFixed(1).replace('.', ',');
 export const fmtRub = (v: number) => v.toLocaleString('ru-RU') + ' ₽';
 
-// Тестовый справочник клиентов 1С. Позже — GET /clients.
+// Тестовый справочник клиентов 1С. Позже — Catalog_Контрагенты из OData 1С через сервер приложения (решение владельца 03.12.2026).
 export type Client = { code: string; name: string };
 export const CLIENTS: Client[] = [
   { code: 'РВБ5599', name: 'ИП Алиева Раушан' },
