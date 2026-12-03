@@ -235,3 +235,11 @@ td.n{font-weight:700;font-size:16px;width:100px;color:#005baf;white-space:nowrap
 .kindtag{display:inline-block;font-style:normal;font-size:12px;font-weight:600;margin-top:2px;padding:1px 8px;border-radius:6px;background:#e6eef7;color:#005baf}
 .kindtag.grey{background:#eceef1;color:#3d4450}
 .kindtag.importer{background:#e8f5ee;color:#17703d}
+
+/* Удаление модели на шаге «Проверка товара» */
+.models li{display:flex;align-items:center;gap:8px;border-top:1px solid #edf0f2}
+.models li:first-child{border-top:0}
+.models li>button:first-child{flex:1;border-top:0}
+.models .del{display:flex;gap:6px;flex:none;width:auto;min-height:0}
+.models .btn.s{width:auto;min-height:0;height:36px;padding:0 12px;border:1px solid #d5dae0;background:#fff;justify-content:center;flex:none;font-size:14px}
+.models .btn.danger{color:#b3261e;border-color:#f0b4b0;background:#fdf1f0}

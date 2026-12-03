@@ -1,5 +1,5 @@
 // Снимает экраны приложения по всем путям (белый на МП, белый импортёру, серый, админка) для досок макета.
-// Запуск: npm run build && npx vite preview --port 4173, затем node tools/capture-boards.js <папка с ph.png>
+// Запуск: VITE_ONEC_URL=http://stub.invalid npm run build (без тестовых кнопок) && npx vite preview --port 4173, затем node tools/capture-boards.js <папка с ph.png>
 const { chromium } = require('playwright');
 const fs = require('fs');
 const OUT = process.argv[2];

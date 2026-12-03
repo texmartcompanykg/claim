@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { ScreenProps } from '../App';
 import { Next } from '../icons';
 import Saved from './Saved';
@@ -10,6 +11,17 @@ import { KIND_TITLE } from '../data';
 // Товар проверяют до заведения спецификации (решение владельца 03.12.2026).
 export default function Goods({ intake, update, go, toast }: ScreenProps) {
   const verdict = checkModels(intake.models);
+  // Удаление модели — в два нажатия: «Удалить», затем «Точно удалить?». Фото модели удаляются вместе с ней.
+  const [confirm, setConfirm] = useState<string | null>(null);
+  const remove = (article: string) => {
+    let models = intake.models.filter((m) => m.article !== article);
+    // Если в комплекте осталось одно изделие, это уже не комплект.
+    models = models.map((m) => (m.kit !== undefined && models.filter((x) => x.kit === m.kit).length < 2 ? { ...m, kit: undefined } : m));
+    const photos = Object.fromEntries(Object.entries(intake.photos).filter(([k]) => !k.startsWith(`${article}:`)));
+    update({ models, photos, openModel: 0, modelsDone: models.length ? intake.modelsDone : false });
+    setConfirm(null);
+    toast('Модель удалена');
+  };
   const next = () => {
     if (!intake.models.length) return toast('Снимите бирку первой модели: по её DataMatrix приложение узнает модель');
     const miss = missingPhotos(intake);
@@ -37,6 +49,9 @@ export default function Goods({ intake, update, go, toast }: ScreenProps) {
                     <span><b>{r.model.name}{r.model.kit !== undefined ? ' · комплект' : ''}</b><small>артикул {r.model.article} · сверка</small></span>
                     <span className={`tag ${LEVEL_TAG[r.level][0]}`}>{LEVEL_TAG[r.level][1]}</span>
                   </button>
+                  {confirm === r.model.article
+                    ? <span className="del"><button className="btn s danger" onClick={() => remove(r.model.article)}>Точно удалить?</button><button className="btn s" onClick={() => setConfirm(null)}>Нет</button></span>
+                    : <button className="btn s del" aria-label={`Удалить модель ${r.model.name}`} onClick={() => setConfirm(r.model.article)}>Удалить</button>}
                 </li>
               ))}
             </ul>
