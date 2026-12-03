@@ -1,6 +1,6 @@
-// Запись спецификации в 1С (решение владельца 03.12.2026): справочники читаем по OData, а пишем на свой адрес
-// HTTP-сервиса 1С (redexpress/v1/messages) — POST {"Table":"Спецификации","items":[…]}. Имена полей — как в
-// $metadata 03.12.2026; ссылки передаём и GUID из OData (…_Key), и кодом/названием рядом — для человека.
+// Запись спецификации в 1С через OData (решение владельца 03.12.2026).
+// Сервер приложения создаёт документ Document_Спецификации стандартным POST OData — тем же входом,
+// которым читает справочники. Разработчику 1С метод писать не нужно. Имена полей — из $metadata 03.12.2026.
 // Решения владельца 03.12.2026: документ только записываем, не проводим; Цену и Сумму ставит приложение
 // по прайсу; Автор — по логину спецификатора, организация, подразделение и склады — из настроек пользователя 1С.
 // Документ: «Спецификатор → 1С: запись спецификации (OData)».
@@ -9,7 +9,7 @@ import { SERVICES, num } from './data';
 import { checkModels } from './rules';
 import { RATE_FROM_ODATA, transportCost, type PriceRow } from './onec-odata';
 
-export const SPEC_TABLE = 'Спецификации';
+export const SPEC_SET = 'Document_Спецификации';
 
 // Вид расчёта: в приложении представление («Белый до МП»), в OData — имя значения перечисления (БелыйДоМП).
 export const RATE_TO_ODATA: Record<string, string> = Object.fromEntries(Object.entries(RATE_FROM_ODATA).map(([k, v]) => [v, k]));
@@ -81,7 +81,6 @@ export function toODataSpec(intake: Intake, user: Partial<User>, refs: Refs): { 
   const rate = RATE_TO_ODATA[intake.rate];
   if (!rate) missing.push(`Вид расчёта «${intake.rate}»`);
   const sender = code(intake.sender), receiver = code(intake.receiver);
-  const point = isMp ? intake.sc : intake.point;
   const ok = checkModels(intake.models).level !== 'critical';
 
   const places = intake.places.map((p, i) => {
@@ -92,7 +91,6 @@ export function toODataSpec(intake: Intake, user: Partial<User>, refs: Refs): { 
     return {
       LineNumber: String(i + 1),
       Номенклатура_Key: goodsKey,
-      Номенклатура: p.goods,
       Количество: 1,
       Вес: kg,
       Объем: 0,
@@ -109,7 +107,7 @@ export function toODataSpec(intake: Intake, user: Partial<User>, refs: Refs): { 
   const goods = lines.map((l, i) => {
     const key = need(`Товар «${l.name}»`, refs.goods(l.name));
     const pr = key && rate ? refs.price(key, rate) : undefined;
-    return { LineNumber: String(i + 1), Номенклатура_Key: key, Номенклатура: l.name, Количество: l.qty, Цена: pr?.Цена ?? 0 };
+    return { LineNumber: String(i + 1), Номенклатура_Key: key, Количество: l.qty, Цена: pr?.Цена ?? 0 };
   });
 
   const body: SpecBody = {
@@ -122,18 +120,12 @@ export function toODataSpec(intake: Intake, user: Partial<User>, refs: Refs): { 
     СкладОтправитель_Key: need('Склад отправителя пользователя', user.СкладОтправитель_Key),
     СкладТовары_Key: need('Склад ТМЗ пользователя', user.СкладТовары_Key),
     Отправитель_Key: need(`Отправитель ${sender}`, refs.client(sender)),
-    Отправитель: intake.sender,
     КодОтправителя: sender,
     Получатель_Key: need(`Получатель ${receiver}`, refs.client(receiver)),
-    Получатель: intake.receiver,
-    КодПолучателя: receiver,
     ПолучательДолга: intake.payer === 'sender' ? 'Отправитель' : 'Получатель',
     ГородНазначения_Key: need(`Город «${intake.city}»`, refs.city(intake.city)),
-    ГородНазначения: intake.city,
-    Пункт_Key: need(`Пункт «${point}»`, refs.point(point)),
-    Пункт: point,
+    Пункт_Key: need(`Пункт «${isMp ? intake.sc : intake.point}»`, refs.point(isMp ? intake.sc : intake.point)),
     СкладПолучатель_Key: need(`Склад получателя «${intake.warehouse}»`, refs.warehouse(intake.warehouse)),
-    СкладПолучатель: intake.warehouse,
     ДоставкаРассчитываетсяПо: rate ?? '',
     НомерПоставкиВБ: isMp ? intake.wbSupply : '',
     Валюта_Key: refs.currency,
@@ -149,17 +141,24 @@ export function toODataSpec(intake: Intake, user: Partial<User>, refs: Refs): { 
   return { body, missing };
 }
 
-export type OneCAuth = { url: string; authorization: string }; // адрес HTTP-сервиса и «Basic …» — только из настроек сервера
-export type OneCAnswer = { guid: string; Номер: string; Ошибка: string };
+export type OneCAuth = { base: string; authorization: string }; // адрес базы и «Basic …» — только из настроек сервера
 
-// Отправка в 1С. Повтор с тем же guid 1С не создаёт второй документ, а исправляет первый, пока его не провели
-// (договорённость с разработчиком 1С). Ответ — по строке на каждую спецификацию, Ошибка пустая — записана.
-export async function postSpecs(auth: OneCAuth, items: SpecBody[], f: typeof fetch = fetch): Promise<OneCAnswer[]> {
-  const res = await f(auth.url, {
-    method: 'POST',
-    headers: { Authorization: auth.authorization, 'Content-Type': 'application/json; charset=utf-8', Accept: 'application/json' },
-    body: JSON.stringify({ Table: SPEC_TABLE, items }),
-  });
-  if (!res.ok) throw new Error(`1С ответила ${res.status}: ${(await res.text()).slice(0, 300)}`);
-  return (await res.json()).items as OneCAnswer[];
+// Запись в 1С. Повтор безопасен: документ с тем же Ref_Key не создаётся второй раз, а исправляется (PATCH),
+// пока его не провели. Проведённый правит только офис — сервер его не трогает.
+export async function postSpec(auth: OneCAuth, body: SpecBody, f: typeof fetch = fetch): Promise<{ created: boolean }> {
+  const url = `${auth.base}/odata/standard.odata/${SPEC_SET}`;
+  const headers = { Authorization: auth.authorization, 'Content-Type': 'application/json; charset=utf-8', Accept: 'application/json' };
+  const one = `${url}(guid'${body.Ref_Key}')?$format=json`;
+  const was = await f(`${one}&$select=Ref_Key,Posted`, { headers });
+  if (was.ok) {
+    if ((await was.json()).Posted) throw new Error('Спецификация уже проведена в 1С, изменения вносит офис');
+    const { Ref_Key: _key, ...rest } = body;
+    const res = await f(one, { method: 'PATCH', headers, body: JSON.stringify(rest) });
+    if (!res.ok) throw new Error(`1С ответила ${res.status}: ${await res.text()}`);
+    return { created: false };
+  }
+  if (was.status !== 404) throw new Error(`1С ответила ${was.status}: ${await was.text()}`);
+  const res = await f(`${url}?$format=json`, { method: 'POST', headers, body: JSON.stringify(body) });
+  if (res.status !== 201 && !res.ok) throw new Error(`1С ответила ${res.status}: ${await res.text()}`);
+  return { created: true };
 }
