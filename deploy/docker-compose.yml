@@ -1,4 +1,6 @@
-# Сервер приложения + Caddy (HTTPS с бесплатным сертификатом). Настройки — в deploy/.env, его пишет install.sh.
+# Сервер приложения. Наружу он не открыт: порт только на 127.0.0.1, доступ — через Tailscale (tailscale serve, HTTPS).
+# Caddy (публичный сайт со списком IP) — запасной вариант, включается: docker compose --profile public up -d.
+# Настройки — в deploy/.env, его пишет install.sh.
 services:
   app:
     build: { context: .., dockerfile: deploy/Dockerfile }
@@ -8,10 +10,10 @@ services:
     volumes: ["./data:/data"]
   caddy:
     image: caddy:2-alpine
+    profiles: [public]
     restart: unless-stopped
     network_mode: host # Caddy видит настоящий адрес планшета и проверяет его по ALLOWED_IPS
     env_file: .env
     volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy:/data"]
-    depends_on: [app]
 volumes:
   caddy: {}

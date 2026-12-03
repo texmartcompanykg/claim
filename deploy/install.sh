@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
-# Установка сервера «Спецификатор» на чистый Ubuntu 24.04 или новее. Запуск от root из папки репозитория:
+# Установка сервера «Спецификатор» на чистый Ubuntu 24.04 или новее. Запуск от root:
 #   bash deploy/install.sh
+# Сервер закрыт для интернета: открыт только SSH, сайт и админка доступны только устройствам вашей сети Tailscale
+# (Mac, планшеты — через Wi-Fi и мобильный интернет одинаково).
 # Спросит адрес OData 1С, логин и пароль 1С (пароль не виден при вводе), имя и пароль первого проверяющего.
 # Пароли остаются только на этом сервере, в deploy/.env (права 600) и deploy/data/admins.json (хеш).
 set -euo pipefail
@@ -12,17 +14,25 @@ if ! command -v docker >/dev/null; then
   apt-get install -y -qq docker.io docker-compose-v2 >/dev/null || curl -fsSL https://get.docker.com | sh
   systemctl enable --now docker
 fi
-if command -v ufw >/dev/null; then ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null; fi
+if ! command -v tailscale >/dev/null; then
+  echo "Ставлю Tailscale…"
+  curl -fsSL https://tailscale.com/install.sh | sh
+fi
 
-IP=$(curl -fsS https://api.ipify.org || hostname -I | awk '{print $1}')
-DEFAULT_DOMAIN="${IP//./-}.sslip.io"
+# Брандмауэр: снаружи только SSH. Tailscale ходит своим шифрованным каналом.
+if command -v ufw >/dev/null; then
+  ufw allow 22/tcp >/dev/null; ufw delete allow 80/tcp >/dev/null 2>&1 || true; ufw delete allow 443/tcp >/dev/null 2>&1 || true
+  ufw --force enable >/dev/null
+fi
+
+if ! tailscale status >/dev/null 2>&1; then
+  echo
+  echo "Сейчас появится ссылка. Откройте её на Mac и войдите в Tailscale (тот же вход потом — на планшетах)."
+  tailscale up --hostname=specifikator
+fi
 
 if [ ! -f .env ]; then
   echo
-  read -rp "Домен сервера [${DEFAULT_DOMAIN}]: " DOMAIN; DOMAIN=${DOMAIN:-$DEFAULT_DOMAIN}
-  echo "С каких адресов открывать сайт: внешние IP склада и офиса через пробел (узнать: зайти с их сети на 2ip.ru)."
-  ALLOWED_IPS=""
-  while [ -z "$ALLOWED_IPS" ]; do read -rp "IP через пробел: " ALLOWED_IPS; done
   echo "Адрес OData 1С, вида https://<сервер>/<база>/odata/standard.odata"
   read -rp "Адрес (пусто — работать на заглушке 1С): " ONEC_ODATA_URL
   ONEC_LOGIN=""; ONEC_PASSWORD=""
@@ -33,8 +43,6 @@ if [ ! -f .env ]; then
   TABLET_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
   umask 077
   cat > .env <<ENV
-DOMAIN=${DOMAIN}
-ALLOWED_IPS=${ALLOWED_IPS}
 ONEC_ODATA_URL=${ONEC_ODATA_URL}
 ONEC_LOGIN=${ONEC_LOGIN}
 ONEC_PASSWORD=${ONEC_PASSWORD}
@@ -46,7 +54,11 @@ set -a; . ./.env; set +a
 mkdir -p data
 
 echo "Собираю и запускаю…"
-docker compose up -d --build
+docker compose up -d --build app
+
+# HTTPS-адрес внутри сети Tailscale: https://specifikator.<сеть>.ts.net
+tailscale serve --bg 8080
+NAME=$(tailscale status --json | python3 -c 'import json,sys; print(json.load(sys.stdin)["Self"]["DNSName"].rstrip("."))')
 
 if [ ! -s data/admins.json ]; then
   echo
@@ -64,10 +76,9 @@ CRON
 chmod +x /etc/cron.daily/specifikator-backup
 
 echo
-echo "Готово."
-echo "  Сайт открыт только с адресов: ${ALLOWED_IPS} (поменять — ALLOWED_IPS в deploy/.env, затем docker compose up -d)"
-echo "  Админка:        https://${DOMAIN}/admin/"
-echo "  Адрес для планшетов (VITE_API_URL): https://${DOMAIN}"
+echo "Готово. Сайт открывается только на устройствах с включённым Tailscale."
+echo "  Админка:        https://${NAME}/admin/"
+echo "  Адрес для планшетов (VITE_API_URL): https://${NAME}"
 echo "  Токен планшетов (VITE_TABLET_TOKEN): ${TABLET_TOKEN}"
-echo "  Проверка:       https://${DOMAIN}/api/health"
+echo "  Проверка:       https://${NAME}/api/health"
 echo "Добавить проверяющего: cd $(pwd) && docker compose exec -it app npx tsx admin-cli.ts \"Имя Фамилия\""
