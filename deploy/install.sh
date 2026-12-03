@@ -19,6 +19,9 @@ DEFAULT_DOMAIN="${IP//./-}.sslip.io"
 if [ ! -f .env ]; then
   echo
   read -rp "Домен сервера [${DEFAULT_DOMAIN}]: " DOMAIN; DOMAIN=${DOMAIN:-$DEFAULT_DOMAIN}
+  echo "С каких адресов открывать сайт: внешние IP склада и офиса через пробел (узнать: зайти с их сети на 2ip.ru)."
+  ALLOWED_IPS=""
+  while [ -z "$ALLOWED_IPS" ]; do read -rp "IP через пробел: " ALLOWED_IPS; done
   echo "Адрес OData 1С, вида https://<сервер>/<база>/odata/standard.odata"
   read -rp "Адрес (пусто — работать на заглушке 1С): " ONEC_ODATA_URL
   ONEC_LOGIN=""; ONEC_PASSWORD=""
@@ -30,6 +33,7 @@ if [ ! -f .env ]; then
   umask 077
   cat > .env <<ENV
 DOMAIN=${DOMAIN}
+ALLOWED_IPS=${ALLOWED_IPS}
 ONEC_ODATA_URL=${ONEC_ODATA_URL}
 ONEC_LOGIN=${ONEC_LOGIN}
 ONEC_PASSWORD=${ONEC_PASSWORD}
@@ -60,6 +64,7 @@ chmod +x /etc/cron.daily/specifikator-backup
 
 echo
 echo "Готово."
+echo "  Сайт открыт только с адресов: ${ALLOWED_IPS} (поменять — ALLOWED_IPS в deploy/.env, затем docker compose up -d)"
 echo "  Админка:        https://${DOMAIN}/admin/"
 echo "  Адрес для планшетов (VITE_API_URL): https://${DOMAIN}"
 echo "  Токен планшетов (VITE_TABLET_TOKEN): ${TABLET_TOKEN}"

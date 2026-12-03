@@ -1,7 +1,13 @@
+# Сайт закрыт для всех, кроме адресов из ALLOWED_IPS (склад, офис). Сертификат HTTPS выдаётся и так:
+# проверку Let's Encrypt Caddy отвечает раньше этого правила.
 {$DOMAIN} {
+	@chuzhie not remote_ip {$ALLOWED_IPS}
+	respond @chuzhie "Нет доступа" 403 {
+		close
+	}
 	encode gzip
 	request_body {
 		max_size 60MB
 	}
-	reverse_proxy app:8080
+	reverse_proxy 127.0.0.1:8080
 }
