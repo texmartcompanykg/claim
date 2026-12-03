@@ -35,10 +35,12 @@ if [ ! -f .env ]; then
   echo
   echo "Адрес OData 1С, вида https://<сервер>/<база>/odata/standard.odata"
   read -rp "Адрес (пусто — работать на заглушке 1С): " ONEC_ODATA_URL
-  ONEC_LOGIN=""; ONEC_PASSWORD=""
+  ONEC_LOGIN=""; ONEC_PASSWORD=""; ONEC_WRITE=0
   if [ -n "$ONEC_ODATA_URL" ]; then
     read -rp "Логин 1С: " ONEC_LOGIN
     read -rsp "Пароль 1С (не виден): " ONEC_PASSWORD; echo
+    echo "Записывать спецификации в 1С? Пока проверяете планшеты — «нет»: справочники берутся из 1С, а в 1С ничего не пишется."
+    read -rp "Записывать в 1С (да/нет) [нет]: " W; [ "$W" = "да" ] && ONEC_WRITE=1
   fi
   TABLET_TOKEN=$(head -c 24 /dev/urandom | base64 | tr -d '/+=')
   umask 077
@@ -46,6 +48,7 @@ if [ ! -f .env ]; then
 ONEC_ODATA_URL=${ONEC_ODATA_URL}
 ONEC_LOGIN=${ONEC_LOGIN}
 ONEC_PASSWORD=${ONEC_PASSWORD}
+ONEC_WRITE=${ONEC_WRITE}
 TABLET_TOKEN=${TABLET_TOKEN}
 ENV
   chmod 600 .env

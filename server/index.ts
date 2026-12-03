@@ -7,7 +7,7 @@ import { extname, join, normalize } from 'node:path';
 import type { Intake } from '../app/src/data.ts';
 import { checkModels } from '../app/src/rules.ts';
 import { docDate, toODataSpec } from '../app/src/onec-post.ts';
-import { STUB, loadDirectory, refsFor, userFor, writeSpec, type Directory } from './odata.ts';
+import { STUB, WRITES, loadDirectory, refsFor, userFor, writeSpec, type Directory } from './odata.ts';
 import { get, list, save, type Rec, type Decision } from './store.ts';
 import { adminFrom, tabletOk } from './auth.ts';
 
@@ -102,7 +102,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
   const who = adminFrom(req.headers.authorization);
   if (path.startsWith('/api/admin')) {
     if (!who) { res.writeHead(401, { 'WWW-Authenticate': 'Basic realm="Specifikator", charset="UTF-8"' }); return res.end(); }
-    if (path === '/api/admin/me') return json(res, 200, { name: who, stub: STUB, refsAt: dir?.at ?? null, refsError: dirError });
+    if (path === '/api/admin/me') return json(res, 200, { name: who, stub: STUB, writes: WRITES, refsAt: dir?.at ?? null, refsError: dirError });
     if (path === '/api/admin/queue' && req.method === 'GET') return json(res, 200, list().map(brief));
     const m = path.match(/^\/api\/admin\/intakes\/([^/]+)(?:\/(decision|note|retry))?$/);
     if (m) {
@@ -133,7 +133,7 @@ async function api(req: IncomingMessage, res: ServerResponse, path: string) {
       }
     }
   }
-  if (path === '/api/health') return json(res, 200, { ok: true, stub: STUB, refsAt: dir?.at ?? null });
+  if (path === '/api/health') return json(res, 200, { ok: true, stub: STUB, writes: WRITES, refsAt: dir?.at ?? null });
   return json(res, 404, { error: 'Нет такого адреса' });
 }
 
@@ -162,7 +162,7 @@ export const server = createServer(async (req, res) => {
 
 if (process.env.NODE_ENV !== 'test') {
   if (!process.env.TABLET_TOKEN) console.warn('TABLET_TOKEN не задан: планшеты не смогут отправлять спецификации');
-  console.log(STUB ? '1С: заглушка (ONEC_ODATA_URL не задан)' : '1С: OData');
+  console.log(STUB ? '1С: заглушка (ONEC_ODATA_URL не задан)' : WRITES ? '1С: OData, спецификации записываются' : '1С: OData, справочники из 1С, спецификации НЕ записываются (ONEC_WRITE не 1)');
   await refresh();
   setInterval(refresh, 10 * 60e3);
   setInterval(pump, 30e3);

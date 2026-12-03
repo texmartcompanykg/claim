@@ -9,6 +9,9 @@ export type Directory = { clients: Row[]; points: Row[]; warehouses: Row[]; citi
 
 const env = process.env;
 export const STUB = !env.ONEC_ODATA_URL;
+// Запись в 1С только при ONEC_WRITE=1. Без него справочники читаются из настоящей 1С, а спецификации — в заглушку:
+// так проверяют планшеты и админку, не засоряя 1С. Документ сервер только записывает, никогда не проводит.
+export const WRITES = !STUB && env.ONEC_WRITE === '1';
 const base = (env.ONEC_ODATA_URL ?? '').replace(/\/$/, ''); // …/<база>/odata/standard.odata
 const authorization = 'Basic ' + Buffer.from(`${env.ONEC_LOGIN ?? ''}:${env.ONEC_PASSWORD ?? ''}`).toString('base64');
 
@@ -85,7 +88,7 @@ export async function userFor(d: Directory, login: string): Promise<Partial<User
 
 export const stubWritten: SpecBody[] = [];
 export async function writeSpec(body: SpecBody): Promise<{ created: boolean }> {
-  if (STUB) { const i = stubWritten.findIndex((b) => b.Ref_Key === body.Ref_Key); if (i >= 0) stubWritten[i] = body; else stubWritten.push(body); return { created: i < 0 }; }
+  if (!WRITES) { const i = stubWritten.findIndex((b) => b.Ref_Key === body.Ref_Key); if (i >= 0) stubWritten[i] = body; else stubWritten.push(body); return { created: i < 0 }; }
   const root = base.replace(/\/odata\/standard\.odata$/, '');
   return postSpec({ base: root, authorization }, body);
 }

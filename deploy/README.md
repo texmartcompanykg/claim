@@ -32,6 +32,7 @@ cd ~/claim && git pull && rsync -az --exclude node_modules --exclude .git --excl
 
 - Журнал: `cd /opt/specifikator/deploy && docker compose logs -f app`.
 - Добавить проверяющего: `docker compose exec -it app npx tsx admin-cli.ts "Имя Фамилия"`.
+- Включить запись в 1С после проверок: в `deploy/.env` поставить `ONEC_WRITE=1`, затем `docker compose up -d app`. Пока там `0`, справочники читаются из 1С, а спецификации в 1С не пишутся. Документы сервер только записывает, никогда не проводит.
 - Сменить пароль 1С: поправить `deploy/.env`, затем `docker compose up -d`.
 - Копии базы — каждый день в `/var/backups/specifikator`, 14 дней.
 
