@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Установка сервера «Спецификатор» на чистый Ubuntu 24.04. Запуск от root из папки репозитория:
+# Установка сервера «Спецификатор» на чистый Ubuntu 24.04 или новее. Запуск от root из папки репозитория:
 #   bash deploy/install.sh
 # Спросит адрес OData 1С, логин и пароль 1С (пароль не виден при вводе), имя и пароль первого проверяющего.
 # Пароли остаются только на этом сервере, в deploy/.env (права 600) и deploy/data/admins.json (хеш).
@@ -8,7 +8,8 @@ cd "$(dirname "$0")"
 
 if ! command -v docker >/dev/null; then
   echo "Ставлю Docker…"
-  apt-get update -qq && apt-get install -y -qq docker.io docker-compose-v2 >/dev/null
+  apt-get update -qq
+  apt-get install -y -qq docker.io docker-compose-v2 >/dev/null || curl -fsSL https://get.docker.com | sh
   systemctl enable --now docker
 fi
 if command -v ufw >/dev/null; then ufw allow 22/tcp >/dev/null; ufw allow 80/tcp >/dev/null; ufw allow 443/tcp >/dev/null; ufw --force enable >/dev/null; fi
