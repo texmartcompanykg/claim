@@ -27,28 +27,28 @@ const clone = (patch: (s: Partial<Record<Source, Item>>) => void) => {
 
 export const QUEUE: Review[] = [
   {
-    number: '26.20261201000712', client: 'МП0811 ИП Осмонова Г.', phone: '+996 555 120 811', warehouse: 'Бишкек, ул. Горького',
+    number: '26.261201071203', client: 'МП0811 ИП Осмонова Г.', phone: '+996 555 120 811', warehouse: 'Бишкек, ул. Горького',
     specifier: 'Айбек Токтогулов', time: '02.12, 00:07', places: 5, goods: 'Куртки женские',
     models: [jacket(clone((s) => { s.cz!.country = 'Китай'; s.tag!.country = 'Made in China'; })), boots], notes: [],
   },
   {
-    number: '26.20261201000544', client: 'РВБ1702 ИП Садыков Э.', phone: '+996 700 417 020', warehouse: 'Бишкек, Дордой',
+    number: '26.261201054410', client: 'РВБ1702 ИП Садыков Э.', phone: '+996 700 417 020', warehouse: 'Бишкек, Дордой',
     specifier: 'Нурлан Абдыкадыров', time: '01.12, 23:44', places: 12, goods: 'Платья',
     models: [jacket(clone((s) => { s.label!.brand = 'Zara'; })), boots],
     notes: [{ time: '01.12, 23:58', who: 'Жанара К.', text: 'Позвонила клиенту, обещал перешить ярлыки до утра' }],
   },
   {
-    number: '26.20261201000301', client: 'МП2208 ОсОО «Текстиль Плюс»', phone: '+996 551 220 800', warehouse: 'Бишкек, ул. Горького',
+    number: '26.261201030122', client: 'МП2208 ОсОО «Текстиль Плюс»', phone: '+996 551 220 800', warehouse: 'Бишкек, ул. Горького',
     specifier: 'Айбек Токтогулов', time: '01.12, 23:03', places: 3, goods: 'Детские костюмы',
     models: [jacket(clone((s) => { s.tag!.importer = 'ООО «Альфа Трейд»'; })), boots], notes: [],
   },
   {
-    number: '26.20261201002215', client: 'РВБ5599 ИП Алиева Раушан', phone: '+996 770 559 900', warehouse: 'Бишкек, ул. Горького',
+    number: '26.261201221507', client: 'РВБ5599 ИП Алиева Раушан', phone: '+996 770 559 900', warehouse: 'Бишкек, ул. Горького',
     specifier: 'Айбек Токтогулов', time: '02.12, 00:22', places: 3, goods: 'Женские платья, детская обувь',
     models: [jacket(FRAI), boots], notes: [],
   },
   {
-    number: '26.20261201001840', client: 'МП1204 ИП Жумабаев А.', phone: '+996 555 120 400', warehouse: 'Бишкек, Дордой',
+    number: '26.261201184012', client: 'МП1204 ИП Жумабаев А.', phone: '+996 555 120 400', warehouse: 'Бишкек, Дордой',
     specifier: 'Нурлан Абдыкадыров', time: '01.12, 18:40', places: 12, goods: 'Футболки',
     models: [jacket(clone((s) => { s.tag!.article = s.cz!.article; })), boots], notes: [],
     decision: undefined,

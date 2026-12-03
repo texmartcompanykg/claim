@@ -81,7 +81,7 @@ export default function App() {
         </aside>
         <main className="main" style={screen === 'start' ? { gridTemplateRows: 'auto 1fr' } : undefined}>
           <div className="head"><div>
-            <div className="num">{prefix}.<em>{stamp.slice(0, 10)}</em>{stamp.slice(10)}</div>
+            <div className="num">{prefix}.<em>{stamp.slice(0, 6)}</em>{stamp.slice(6)}</div>
             {screen !== 'start' && <span className={`kindbadge ${intake.kind}`}>{KIND_SHORT[intake.kind]}<small>{intake.rate}</small></span>}
             <div className="meta">Спецификация от {intake.createdAt} · номер создан на планшете</div>
           </div></div>

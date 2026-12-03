@@ -57,11 +57,11 @@ export const PICKUP_PRICE = 1000;
 export const KIND_SHORT: Record<Kind, string> = { mp: 'Белый на МП', importer: 'Белый импортёру', grey: 'Серый' };
 
 export const SHIFT = [
-  { number: '26.20261201001840', client: 'МП1204', places: 12, status: 'sent', kind: 'mp' },
-  { number: '26.20261201001512', client: 'БМП330', places: 2, status: 'sent', kind: 'importer' },
-  { number: '26.20261201001105', client: 'МП2093', places: 7, status: 'queued', kind: 'grey' },
-  { number: '26.20261201000712', client: 'МП0811', places: 5, status: 'review', kind: 'mp' },
-  { number: '26.20261201000930', client: 'МП0457', places: 20, status: 'sent', kind: 'mp' },
+  { number: '26.261201184012', client: 'МП1204', places: 12, status: 'sent', kind: 'mp' },
+  { number: '26.261201151220', client: 'БМП330', places: 2, status: 'sent', kind: 'importer' },
+  { number: '26.261201110548', client: 'МП2093', places: 7, status: 'queued', kind: 'grey' },
+  { number: '26.261201071203', client: 'МП0811', places: 5, status: 'review', kind: 'mp' },
+  { number: '26.261201093015', client: 'МП0457', places: 20, status: 'sent', kind: 'mp' },
 ] as const;
 
 // Куртка Frai: Честный знак, бирка с DataMatrix 0104630568338091, вшитый ярлык.
@@ -79,12 +79,29 @@ export const KIDDO: Partial<Record<Source, Item>> = {
   collar: { brand: 'Kiddo' },
 };
 
+// Номер спецификации присваивает планшет, как в 1С (ответ владельца 03.12.2026):
+// <номер учётной записи 1С>.<ггММддЧЧммсс>, время по Бишкеку. Например 46.261202041520.
+// Номер учётной записи пока тестовый, позже — из учётной записи 1С при входе.
+export const ACCOUNT = '26';
+const pad = (n: number) => String(n).padStart(2, '0');
+function bishkek(d: Date) {
+  const t = new Date(d.getTime() + 6 * 3600_000); // Бишкек UTC+6, без перехода на летнее время
+  return { y: t.getUTCFullYear(), M: t.getUTCMonth() + 1, d: t.getUTCDate(), h: t.getUTCHours(), m: t.getUTCMinutes(), s: t.getUTCSeconds() };
+}
+export function specNumber(d = new Date(), account = ACCOUNT): string {
+  const t = bishkek(d);
+  return `${account}.${pad(t.y % 100)}${pad(t.M)}${pad(t.d)}${pad(t.h)}${pad(t.m)}${pad(t.s)}`;
+}
+const createdText = (d: Date) => { const t = bishkek(d); return `${pad(t.d)}.${pad(t.M)}.${t.y}, ${pad(t.h)}:${pad(t.m)}`; };
+
 export function newIntake(): Intake {
+  const now = new Date();
+  const number = specNumber(now);
   return {
     guid: crypto.randomUUID(),
     kind: 'mp',
-    number: '26.20261201002215',
-    createdAt: '01.12.2026, 00:22',
+    number,
+    createdAt: createdText(now),
     sender: 'РВБ5599 ИП Алиева Раушан',
     receiver: 'РВБ5599 ИП Алиева Раушан',
     city: 'Москва',
@@ -99,7 +116,7 @@ export function newIntake(): Intake {
     places: [
       { n: 1, goods: 'Женские платья', qty: '40', weight: '26,0', tag: { kind: 'rfid', code: 'E280 6894 0000 5012' } },
       { n: 2, goods: 'Женские платья', qty: '40', weight: '26,8', tag: { kind: 'rfid', code: 'E280 6894 0000 5013' } },
-      { n: 3, goods: 'Детская обувь', qty: '24', weight: '18,4', tag: { kind: 'barcode', code: '26.20261201002215.3' } },
+      { n: 3, goods: 'Детская обувь', qty: '24', weight: '18,4', tag: { kind: 'barcode', code: `${number}.3` } },
     ],
     services: { bag_s: 0, bag_m: 2, bag_l: 0, bag_fabric: 1, box: 0 },
     pickup: false,
