@@ -33,11 +33,12 @@ export const odataQuery = (p: Record<string, string | number>) =>
 
 export type PriceRow = { Period: string; Номенклатура_Key: string; ВидРасчета: string; Город_Key: string; ИзСклада_Key: string; ВСклад_Key: string; Цена: number; МинимальныйВес: number };
 
-// Действующая цена: для каждого набора «номенклатура + вид расчёта + город + из склада + в склад» — запись с самым поздним Period.
-export function currentPrices(rows: PriceRow[]): Map<string, PriceRow> {
+// Срез последних на дату документа: для каждого набора «номенклатура + вид расчёта + город + из склада + в склад» —
+// запись с самым поздним Period не позже даты спецификации (onDate, ISO «2026-12-03T19:47:00»).
+export function currentPrices(rows: PriceRow[], onDate: string): Map<string, PriceRow> {
   const key = (r: PriceRow) => [r.Номенклатура_Key, r.ВидРасчета, r.Город_Key, r.ИзСклада_Key, r.ВСклад_Key].join('|');
   const out = new Map<string, PriceRow>();
-  for (const r of rows) { const k = key(r); const was = out.get(k); if (!was || r.Period > was.Period) out.set(k, r); }
+  for (const r of rows) { if (r.Period > onDate) continue; const k = key(r); const was = out.get(k); if (!was || r.Period > was.Period) out.set(k, r); }
   return out;
 }
 
