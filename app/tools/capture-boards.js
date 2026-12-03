@@ -1,5 +1,5 @@
 // Снимает экраны приложения по всем путям (белый на МП, белый импортёру, серый, админка) для досок макета.
-// Запуск: VITE_ONEC_URL=http://stub.invalid npm run build (без тестовых кнопок) && npx vite preview --port 4173, затем node tools/capture-boards.js <папка с ph.png>
+// Запуск: VITE_API_URL=http://stub.invalid npm run build (без тестовых кнопок) && npx vite preview --port 4173, затем node tools/capture-boards.js <папка с ph.png>
 const { chromium } = require('playwright');
 const fs = require('fs');
 const OUT = process.argv[2];
@@ -28,4 +28,6 @@ const OUT = process.argv[2];
   await path('Серый', 'C', false);
   await p.goto('http://localhost:4173/#admin'); await p.reload(); await w(500); await cap('AdminQueue');
   await p.click('table tbody tr >> nth=0'); await cap('AdminCard');
+  await p.click('text=К списку'); await w(); await p.getByRole('button', { name: /Не ушли в 1С/ }).click(); await cap('AdminError');
+  await p.click('table tbody tr >> nth=0'); await cap('AdminErrorCard');
   console.log('errors', errs); await b.close(); })();

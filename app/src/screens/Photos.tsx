@@ -43,7 +43,7 @@ const NEW = 'new';
 export const missingPhotos = (intake: Intake) => slotsOf(intake).filter((s) => s.id !== NEW && !intake.photos[s.id]);
 
 // Тестовая сборка (1С на заглушке): можно пройти шаг без камеры — фото из галереи или картинка-заглушка.
-const TEST_TOOLS = !import.meta.env.VITE_ONEC_URL;
+const TEST_TOOLS = !import.meta.env.VITE_API_URL;
 function testPhoto(title: string): string {
   const c = document.createElement('canvas');
   c.width = 480; c.height = 360;

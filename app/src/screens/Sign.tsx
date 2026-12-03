@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScreenProps } from '../App';
-import { KIND_SHORT, PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
+import { ACCOUNT, KIND_SHORT, PICKUP_PRICE, SERVICES, fmtKg, fmtRub, num } from '../data';
 import { Back, Check as CheckIcon } from '../icons';
-import { sendToOneC, toOneC } from '../onec';
+import { submit } from '../onec';
 
 export default function Sign({ intake, go, toast }: ScreenProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
@@ -103,9 +103,9 @@ export default function Sign({ intake, go, toast }: ScreenProps) {
         <div className="sp" />
         <button className="btn p big" disabled={!ready} onClick={async () => {
           try {
-            const [res] = await sendToOneC([toOneC(intake)]);
-            if (res.Ошибка) return toast(`1С не приняла: ${res.Ошибка}`);
-            toast(`Подписано. 1С приняла спецификацию ${res.Номер}`);
+            const res = await submit(intake, ACCOUNT);
+            if (res.status === 'error') return toast(`1С не приняла: ${res.Ошибка}`);
+            toast(res.status === 'review' ? `Подписано. Спецификация ${res.Номер} ушла на проверку заведующему` : res.status === 'sent' ? `Подписано. 1С приняла спецификацию ${res.Номер}` : `Подписано. Спецификация ${res.Номер} уйдёт в 1С, когда появится связь`);
             go('start');
           } catch { toast('Нет связи с 1С. Спецификация сохранена и уйдёт, когда связь появится'); }
         }}><CheckIcon />Подписать</button>

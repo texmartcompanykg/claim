@@ -1,6 +1,6 @@
-// Обмен с 1С. Формат — документ «Спецификатор → 1С: JSON приёмки»: один POST, тело {"items":[...]}.
-// Пока нет адреса 1С (VITE_ONEC_URL не задан), работает заглушка: проверяет обязательные поля,
-// отвечает как 1С и сохраняет последний запрос — его видно по адресу #onec.
+// Отправка спецификации. Планшет шлёт её серверу приложения (VITE_API_URL), сервер проверяет и пишет в 1С по OData.
+// Без сервера (разработка, макет) работает заглушка: проверяет обязательные поля, отвечает как 1С
+// и сохраняет последний запрос — его видно по адресу #onec.
 import { type Intake, SERVICES, num } from './data';
 import { checkModels } from './rules';
 
@@ -64,12 +64,24 @@ async function stub(items: OneCItem[]): Promise<OneCResult[]> {
   });
 }
 
-async function real(url: string, items: OneCItem[]): Promise<OneCResult[]> {
-  const res = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ items }) });
-  if (!res.ok) throw new Error(`1С ответила ${res.status}`);
-  return (await res.json()).items as OneCResult[];
+export type SubmitResult = { Номер: string; Ошибка: string; status: 'review' | 'queued' | 'sent' | 'error' | 'redo' | 'rejected' };
+export const API_URL = import.meta.env.VITE_API_URL as string | undefined;
+
+async function toServer(intake: Intake, login: string): Promise<SubmitResult> {
+  const res = await fetch(`${API_URL!.replace(/\/$/, '')}/api/intakes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${import.meta.env.VITE_TABLET_TOKEN ?? ''}` },
+    body: JSON.stringify({ intake, login }),
+  });
+  if (!res.ok) throw new Error(`Сервер ответил ${res.status}`);
+  return res.json();
 }
 
-export const ONEC_URL = import.meta.env.VITE_ONEC_URL as string | undefined;
-export const sendToOneC = (items: OneCItem[]) => (ONEC_URL ? real(ONEC_URL, items) : stub(items));
+// Подписанная спецификация: на сервер, без сервера — в заглушку 1С.
+export async function submit(intake: Intake, login: string): Promise<SubmitResult> {
+  if (API_URL) return toServer(intake, login);
+  const [r] = await stub([toOneC(intake)]);
+  return { Номер: r.Номер, Ошибка: r.Ошибка, status: r.Ошибка ? 'error' : 'sent' };
+}
+
 export const lastSent = () => { try { return localStorage.getItem('onec.last'); } catch { return null; } };

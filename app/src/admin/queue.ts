@@ -1,9 +1,12 @@
-// Тестовая очередь приёмок для проверяющего. Позже её даст сервер.
+// Очередь приёмок для проверяющего. На сервере её даёт /api/admin/queue, без сервера (макет, разработка) — тестовые данные ниже.
 import { FRAI, KIDDO } from '../data';
 import type { Item, Model, Source } from '../rules';
 
 export type Decision = 'accept' | 'redo' | 'reject';
 export type Review = {
+  guid?: string;
+  status?: 'review' | 'queued' | 'sent' | 'error' | 'redo' | 'rejected';
+  error?: string;
   number: string;
   client: string;
   phone: string;
@@ -59,4 +62,27 @@ export const QUEUE: Review[] = [
     models: [jacket(clone((s) => { s.cz!.country = 'Турция'; })), boots], notes: [],
     decision: { kind: 'redo', who: 'Жанара К.', time: '30.11, 21:30', comment: 'Клиент заберёт груз, переоформит в Честном знаке' },
   },
+  {
+    number: '26.261202091530', client: 'МП3310 ИП Бекмуратова А.', phone: '+996 700 331 000', warehouse: 'Бишкек, ул. Горького',
+    specifier: 'Айбек Токтогулов', time: '02.12, 09:15', places: 4, goods: 'Платья',
+    models: [jacket(FRAI)], notes: [], status: 'error', error: 'Нет в 1С: Отправитель МП3310',
+  },
 ];
+
+// Сервер: админка открыта по адресу /admin/, браузер уже спросил имя и пароль, запросы идут с ними же.
+export const ON_SERVER = location.pathname.startsWith('/admin');
+type Brief = Omit<Review, 'client' | 'phone'> & { guid: string; client: string; receiver: string; city: string };
+const toReview = (b: Brief): Review => ({ ...b, phone: '', warehouse: `${b.city}, ${b.warehouse}` });
+async function call<T>(path: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(path, { ...init, headers: { 'Content-Type': 'application/json' } });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error ?? `Ошибка ${res.status}`);
+  return data as T;
+}
+export const api = {
+  me: () => call<{ name: string; stub: boolean; refsAt: string | null; refsError: string }>('/api/admin/me'),
+  queue: async () => (await call<Brief[]>('/api/admin/queue')).map(toReview),
+  decide: async (guid: string, kind: Decision, comment: string) => toReview(await call<Brief>(`/api/admin/intakes/${guid}/decision`, { method: 'POST', body: JSON.stringify({ kind, comment }) })),
+  note: async (guid: string, text: string) => toReview(await call<Brief>(`/api/admin/intakes/${guid}/note`, { method: 'POST', body: JSON.stringify({ text }) })),
+  retry: async (guid: string) => toReview(await call<Brief>(`/api/admin/intakes/${guid}/retry`, { method: 'POST', body: '{}' })),
+};

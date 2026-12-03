@@ -1,0 +1,13 @@
+{
+  "name": "specifikator-server",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx index.ts",
+    "test": "tsx test.ts"
+  },
+  "dependencies": {
+    "tsx": "~4.20.0"
+  },
+  "engines": { "node": ">=22.13" }
+}
